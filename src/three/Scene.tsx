@@ -100,6 +100,15 @@ export function Scene({
 					activeSection={activeSection}
 					onExitSection={onExitSection}
 				/>
+				{/* First-person camera controller: Look-around in place & WASD 2D walk (No zoom) */}
+				<SmoothCameraController
+					height={CAMERA_CONFIG.PLAYER_HEIGHT}
+					speed={CAMERA_CONFIG.WALK_SPEED}
+					spawnNodeName="SpawnPoint"
+					lookAtTarget="Desk"
+					activeSection={activeSection}
+					onExitSection={onExitSection}
+				/>
 			</Suspense>
 
 			{/* Bloom post-processing for high-emission palette glow */}
@@ -111,16 +120,6 @@ export function Scene({
 					mipmapBlur
 				/>
 			</EffectComposer>
-
-			{/* First-person camera controller: Look-around in place & WASD 2D walk (No zoom) */}
-			<SmoothCameraController
-				height={CAMERA_CONFIG.PLAYER_HEIGHT}
-				speed={CAMERA_CONFIG.WALK_SPEED}
-				initialYaw={0}
-				initialPitch={-0.12}
-				activeSection={activeSection}
-				onExitSection={onExitSection}
-			/>
 		</Canvas>
 	);
 }

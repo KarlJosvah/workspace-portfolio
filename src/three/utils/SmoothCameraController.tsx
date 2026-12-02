@@ -1,24 +1,31 @@
 /* eslint-disable react-hooks/immutability */
 import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
+import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { MenuType } from "@/constants/menuConfig.ts";
 import {
 	CAMERA_WAYPOINTS,
+	computeLookAtRotation,
 	resolveWaypointForSection,
 } from "@/constants/cameraWaypoints.ts";
+import { MODEL_URL, type GLTFResult } from "@/three/utils/roomTypes.ts";
 
 export interface SmoothCameraControllerProps {
-	/** Player eye-level height in units (default 1.75) */
+	/** Player eye-level height above the spawn floor in units (default 1.75) */
 	height?: number;
 	/** Walking movement speed in units/sec (default 3.5) */
 	speed?: number;
 	/** Mouse look sensitivity (default 0.0024) */
 	sensitivity?: number;
-	/** Initial yaw rotation in radians (default 0) */
+	/** Initial yaw rotation in radians (fallback if lookAtTarget is not found) */
 	initialYaw?: number;
-	/** Initial pitch rotation in radians (default -0.12, slightly down at desk) */
+	/** Initial pitch rotation in radians (fallback if lookAtTarget is not found) */
 	initialPitch?: number;
+	/** GLB node name used as the floor-level spawn marker (not rendered in scene) */
+	spawnNodeName?: string;
+	/** GLB node name the camera should initially look at (default "Desk") */
+	lookAtTarget?: string;
 	/** Current active menu section to glide towards */
 	activeSection?: MenuType | null;
 	/** Callback when user walks out or cancels focus to return to standing */
@@ -45,13 +52,18 @@ export function SmoothCameraController({
 	sensitivity = 0.0024,
 	initialYaw = 0,
 	initialPitch = -0.12,
+	spawnNodeName = "SpawnPoint",
+	lookAtTarget = "Desk",
 	activeSection = null,
 	onExitSection,
 }: SmoothCameraControllerProps) {
 	const { camera, gl, scene } = useThree();
+	const { nodes } = useGLTF(MODEL_URL) as unknown as GLTFResult;
 
 	const onExitSectionRef = useRef(onExitSection);
 	const activeSectionRef = useRef(activeSection);
+	const standingHeightRef = useRef(height);
+	const hasInitializedRef = useRef(false);
 
 	useEffect(() => {
 		onExitSectionRef.current = onExitSection;
@@ -84,13 +96,54 @@ export function SmoothCameraController({
 	const diffYaw = useRef(0);
 	const targetPitchVal = useRef(initialPitch);
 
-	// Initialize camera orientation with YXZ Euler order
+	// Initialize camera position from SpawnPoint (floor marker) and orient toward lookAtTarget
 	useEffect(() => {
+		if (hasInitializedRef.current) return;
+		hasInitializedRef.current = true;
+
+		const spawnNode = nodes[spawnNodeName];
+		if (spawnNode) {
+			spawnNode.updateWorldMatrix(true, false);
+			const spawnPos = new THREE.Vector3();
+			spawnNode.getWorldPosition(spawnPos);
+			if (spawnPos.lengthSq() === 0 && spawnNode.position.lengthSq() > 0) {
+				spawnPos.copy(spawnNode.position);
+			}
+			const eyeY = spawnPos.y + height;
+			standingHeightRef.current = eyeY;
+			camera.position.set(spawnPos.x, eyeY, spawnPos.z);
+		} else {
+			standingHeightRef.current = height;
+		}
+
+		let yaw = initialYaw;
+		let pitch = initialPitch;
+		const targetNode = nodes[lookAtTarget];
+		if (targetNode) {
+			targetNode.updateWorldMatrix(true, false);
+			const targetPos = new THREE.Vector3();
+			targetNode.getWorldPosition(targetPos);
+			if (targetPos.lengthSq() === 0 && targetNode.position.lengthSq() > 0) {
+				targetPos.copy(targetNode.position);
+			}
+			const look = computeLookAtRotation(
+				[camera.position.x, camera.position.y, camera.position.z],
+				[targetPos.x, targetPos.y, targetPos.z]
+			);
+			yaw = look.yaw;
+			pitch = look.pitch;
+		}
+
+		currentYaw.current = yaw;
+		targetYaw.current = yaw;
+		currentPitch.current = pitch;
+		targetPitch.current = pitch;
+
 		camera.rotation.order = "YXZ";
-		camera.rotation.y = initialYaw;
-		camera.rotation.x = initialPitch;
+		camera.rotation.y = yaw;
+		camera.rotation.x = pitch;
 		camera.rotation.z = 0;
-	}, [camera, initialPitch, initialYaw]);
+	}, [camera, height, initialPitch, initialYaw, lookAtTarget, nodes, spawnNodeName]);
 
 	// Listen to activeSection changes to trigger waypoint glide
 	useEffect(() => {
@@ -352,6 +405,7 @@ export function SmoothCameraController({
 
 		const isWalking =
 			Math.abs(deltaX) > 0.00001 || Math.abs(deltaZ) > 0.00001;
+		const standingHeight = standingHeightRef.current;
 		if (isWalking) {
 			camera.position.x += deltaX;
 			camera.position.z += deltaZ;
@@ -359,18 +413,18 @@ export function SmoothCameraController({
 			// While walking, smoothly return eye height to standing height
 			camera.position.y = THREE.MathUtils.lerp(
 				camera.position.y,
-				height,
+				standingHeight,
 				Math.min(1, delta * 3)
 			);
 		} else if (
 			!isTransitioning.current &&
 			activeSection === null &&
-			Math.abs(camera.position.y - height) > 0.005
+			Math.abs(camera.position.y - standingHeight) > 0.005
 		) {
 			// When standing up without walking (e.g. Esc pressed or active menu button re-clicked)
 			camera.position.y = THREE.MathUtils.lerp(
 				camera.position.y,
-				height,
+				standingHeight,
 				Math.min(1, delta * 4)
 			);
 		}

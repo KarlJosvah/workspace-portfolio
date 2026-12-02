@@ -134,6 +134,8 @@ export type GLTFResult = GLTF & {
 		WhiteBrushEraser: THREE.Mesh;
 		Pens: THREE.Mesh;
 		StickyNotesBlocks: THREE.Mesh;
+		// Camera spawn marker (not rendered in scene)
+		SpawnPoint: THREE.Mesh;
 		[key: string]: THREE.Mesh;
 	};
 	materials: {
