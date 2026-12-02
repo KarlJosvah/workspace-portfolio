@@ -71,6 +71,22 @@ function getSAOCrystals(nodes: GLTFResult["nodes"]): THREE.Mesh[] {
 	);
 }
 
+/**
+ * All Sticky.Notes.Sheets.* nodes on the whiteboard.
+ */
+function getStickyNotesSheets(nodes: GLTFResult["nodes"]): THREE.Mesh[] {
+	return (Object.values(nodes) as THREE.Mesh[])
+		.filter(
+			(n) =>
+				n != null &&
+				Boolean((n as THREE.Mesh).isMesh) &&
+				/^Sticky\.?Notes\.?Sheets/i.test(n.name)
+		)
+		.sort((a, b) =>
+			a.name.localeCompare(b.name, undefined, { numeric: true })
+		);
+}
+
 /* ---------------------------------------------------------------
  * 5. Room Storage & Appliances
  * -------------------------------------------------------------- */
@@ -83,6 +99,10 @@ export function RoomFurniture({
 	const kunais = useMemo(() => getKunais(nodes), [nodes]);
 	const shelfLEDs = useMemo(() => getShelfLEDs(nodes), [nodes]);
 	const saoCrystals = useMemo(() => getSAOCrystals(nodes), [nodes]);
+	const stickyNotesSheets = useMemo(
+		() => getStickyNotesSheets(nodes),
+		[nodes]
+	);
 	return (
 		<group name="RoomFurniture">
 			<RoomMesh
@@ -275,6 +295,87 @@ export function RoomFurniture({
 				castShadow
 				receiveShadow
 			/>
+
+			{/* ── Shelf Toys & Props ────────────────────────────── */}
+			<RoomMesh
+				node={nodes.Gear}
+				material={glowMaterials.standard}
+				castShadow
+				receiveShadow
+			/>
+			<RoomMesh
+				node={nodes.Rotary}
+				material={glowMaterials.standard}
+				castShadow
+				receiveShadow
+			/>
+			<RoomMesh
+				node={nodes.MineSweeper}
+				material={glowMaterials.standard}
+				castShadow
+				receiveShadow
+			/>
+			<RoomMesh
+				node={nodes.YieldSign}
+				material={glowMaterials.standard}
+				castShadow
+				receiveShadow
+			/>
+
+			{/* ── Floor Lamp Pole ───────────────────────────────── */}
+			<RoomMesh
+				node={nodes.LampsPole}
+				material={glowMaterials.standard}
+				castShadow
+				receiveShadow
+			/>
+
+			{/* ── Whiteboard & Accessories ──────────────────────── */}
+			<RoomMesh
+				node={nodes.WhiteBoard}
+				material={glowMaterials.standard}
+				castShadow
+				receiveShadow
+			/>
+			<RoomMesh
+				node={nodes.WhiteBoardMarkers}
+				material={glowMaterials.standard}
+				castShadow
+				receiveShadow
+			/>
+			<RoomMesh
+				node={nodes.WhiteBoardMarkersHanger}
+				material={glowMaterials.standard}
+				castShadow
+				receiveShadow
+			/>
+			<RoomMesh
+				node={nodes.WhiteBrushEraser}
+				material={glowMaterials.standard}
+				castShadow
+				receiveShadow
+			/>
+			<RoomMesh
+				node={nodes.Pens}
+				material={glowMaterials.standard}
+				castShadow
+				receiveShadow
+			/>
+			<RoomMesh
+				node={nodes.StickyNotesBlocks}
+				material={glowMaterials.standard}
+				castShadow
+				receiveShadow
+			/>
+			{stickyNotesSheets.map((sheet) => (
+				<RoomMesh
+					key={sheet.name}
+					node={sheet}
+					material={glowMaterials.standard}
+					castShadow
+					receiveShadow
+				/>
+			))}
 		</group>
 	);
 }

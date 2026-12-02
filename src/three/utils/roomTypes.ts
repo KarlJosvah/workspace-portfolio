@@ -123,6 +123,17 @@ export type GLTFResult = GLTF & {
 		CRAStageWall: THREE.Mesh;
 		PokemonCard: THREE.Mesh;
 		NFSMWPlate: THREE.Mesh;
+		LampsPole: THREE.Mesh;
+		Gear: THREE.Mesh;
+		Rotary: THREE.Mesh;
+		MineSweeper: THREE.Mesh;
+		YieldSign: THREE.Mesh;
+		WhiteBoard: THREE.Mesh;
+		WhiteBoardMarkers: THREE.Mesh;
+		WhiteBoardMarkersHanger: THREE.Mesh;
+		WhiteBrushEraser: THREE.Mesh;
+		Pens: THREE.Mesh;
+		StickyNotesBlocks: THREE.Mesh;
 		[key: string]: THREE.Mesh;
 	};
 	materials: {
