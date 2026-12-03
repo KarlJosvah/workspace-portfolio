@@ -317,6 +317,61 @@ export function RoomFurniture({
 			/>
 			<RoomMesh
 				node={nodes.YieldSign}
+				material={glowMaterials.subtle}
+				castShadow
+				receiveShadow
+			/>
+			<RoomMesh
+				node={nodes.PokerChips}
+				material={glowMaterials.standard}
+				castShadow
+				receiveShadow
+			/>
+			<RoomMesh
+				node={nodes.Tetris}
+				material={glowMaterials.subtle}
+				castShadow
+				receiveShadow
+			/>
+			<RoomMesh
+				node={nodes.PacmanBoard}
+				material={glowMaterials.standard}
+				castShadow
+				receiveShadow
+			>
+				<RoomMesh
+					node={nodes.Pacman}
+					material={glowMaterials.subtle}
+					castShadow
+					receiveShadow
+				/>
+				<RoomMesh
+					node={nodes.PacmanGhostCyan}
+					material={glowMaterials.subtle}
+					castShadow
+					receiveShadow
+				/>
+				<RoomMesh
+					node={nodes.PacmanGhostOrange}
+					material={glowMaterials.subtle}
+					castShadow
+					receiveShadow
+				/>
+				<RoomMesh
+					node={nodes.PacmanGhostPink}
+					material={glowMaterials.subtle}
+					castShadow
+					receiveShadow
+				/>
+				<RoomMesh
+					node={nodes.PacmanGhostRed}
+					material={glowMaterials.subtle}
+					castShadow
+					receiveShadow
+				/>
+			</RoomMesh>
+			<RoomMesh
+				node={nodes.GameOfFifteen}
 				material={glowMaterials.standard}
 				castShadow
 				receiveShadow

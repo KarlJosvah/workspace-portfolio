@@ -134,6 +134,15 @@ export type GLTFResult = GLTF & {
 		WhiteBrushEraser: THREE.Mesh;
 		Pens: THREE.Mesh;
 		StickyNotesBlocks: THREE.Mesh;
+		PokerChips: THREE.Mesh;
+		Tetris: THREE.Mesh;
+		Pacman: THREE.Mesh;
+		PacmanBoard: THREE.Mesh;
+		PacmanGhostCyan: THREE.Mesh;
+		PacmanGhostOrange: THREE.Mesh;
+		PacmanGhostPink: THREE.Mesh;
+		PacmanGhostRed: THREE.Mesh;
+		GameOfFifteen: THREE.Mesh;
 		// Camera spawn marker (not rendered in scene)
 		SpawnPoint: THREE.Mesh;
 		[key: string]: THREE.Mesh;
