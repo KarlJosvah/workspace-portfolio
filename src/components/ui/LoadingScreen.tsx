@@ -62,9 +62,9 @@ export function LoadingScreen({
 	isReady,
 	visible,
 	onStart,
-	moveSpeed = 650,
+	moveSpeed = 250,
 	moveInterval = 120,
-	messageInterval = 3000,
+	messageInterval = 4000,
 }: LoadingScreenProps) {
 	const sceneRef = useRef<HTMLDivElement>(null);
 	const [message, setMessage] = useState<string>(() => pickRandomMessage());

@@ -44,14 +44,20 @@ export function ScenePreloader({ onReady }: ScenePreloaderProps) {
 
 	useEffect(() => {
 		let cancelled = false;
-		let raf1 = 0;
-		let raf2 = 0;
+		let activeRaf = 0;
+
+		const nextFrame = () =>
+			new Promise<void>((resolve) => {
+				activeRaf = requestAnimationFrame(() => resolve());
+			});
 
 		const warmUp = async () => {
+			const prevFrustumCulled = new Map<THREE.Mesh, boolean>();
+
 			try {
-				// 1. Force GPU upload & mipmap generation for every texture in the scene
-				const uploadedTextures = new Set<THREE.Texture>();
-				const prevFrustumCulled = new Map<THREE.Mesh, boolean>();
+				// 1. Collect all unique textures and temporarily disable frustum culling
+				const seenTextures = new Set<THREE.Texture>();
+				const texturesToUpload: THREE.Texture[] = [];
 
 				scene.traverse((obj) => {
 					const mesh = obj as THREE.Mesh;
@@ -70,63 +76,71 @@ export function ScenePreloader({ onReady }: ScenePreloaderProps) {
 							if (
 								tex &&
 								(tex as THREE.Texture).isTexture &&
-								!uploadedTextures.has(tex as THREE.Texture)
+								!seenTextures.has(tex as THREE.Texture)
 							) {
-								uploadedTextures.add(tex as THREE.Texture);
-								gl.initTexture(tex as THREE.Texture);
+								seenTextures.add(tex as THREE.Texture);
+								texturesToUpload.push(tex as THREE.Texture);
 							}
 						}
 					}
 				});
 
-				try {
-					// 2. Compile all shaders across the entire scene graph
-					if (typeof gl.compileAsync === "function") {
-						await gl.compileAsync(scene, camera);
-					} else {
-						gl.compile(scene, camera);
-					}
+				// 2. Upload textures 1 per frame so the loading animation keeps ticking
+				for (const tex of texturesToUpload) {
+					if (cancelled) return;
+					gl.initTexture(tex);
+					await nextFrame();
+				}
 
-					// 3. Force actual WebGL draw calls (VBO/VAO uploads, shadow maps, and
-					//    fragment shader texture sampling) in both forward and rear views.
-					const prevQuat = camera.quaternion.clone();
-					try {
-						gl.render(scene, camera);
-						camera.rotateY(Math.PI);
-						camera.updateMatrixWorld(true);
-						gl.render(scene, camera);
-					} finally {
-						camera.quaternion.copy(prevQuat);
-						camera.updateMatrixWorld(true);
-					}
+				if (cancelled) return;
+
+				// 3. Compile all shaders across the entire scene graph
+				if (typeof gl.compileAsync === "function") {
+					await gl.compileAsync(scene, camera);
+				} else {
+					gl.compile(scene, camera);
+				}
+
+				if (cancelled) return;
+				await nextFrame();
+				if (cancelled) return;
+
+				// 4. Time-sliced forward & rear render warmup (VBO/VAO uploads,
+				//    shadow maps, and fragment shader texture sampling)
+				const prevQuat = camera.quaternion.clone();
+				try {
+					gl.render(scene, camera);
+					if (cancelled) return;
+					await nextFrame();
+					if (cancelled) return;
+
+					camera.rotateY(Math.PI);
+					camera.updateMatrixWorld(true);
+					gl.render(scene, camera);
 				} finally {
-					for (const [mesh, original] of prevFrustumCulled) {
-						mesh.frustumCulled = original;
-					}
+					camera.quaternion.copy(prevQuat);
+					camera.updateMatrixWorld(true);
 				}
 			} catch (err) {
 				console.warn("ScenePreloader warmup warning:", err);
+			} finally {
+				for (const [mesh, original] of prevFrustumCulled) {
+					mesh.frustumCulled = original;
+				}
 			}
 
 			if (cancelled) return;
-
-			// 3. Wait two animation frames so the GPU pipeline settles before revealing
-			raf1 = requestAnimationFrame(() => {
-				if (cancelled) return;
-				raf2 = requestAnimationFrame(() => {
-					if (!cancelled) {
-						onReadyRef.current?.();
-					}
-				});
-			});
+			await nextFrame();
+			if (!cancelled) {
+				onReadyRef.current?.();
+			}
 		};
 
 		warmUp();
 
 		return () => {
 			cancelled = true;
-			cancelAnimationFrame(raf1);
-			cancelAnimationFrame(raf2);
+			cancelAnimationFrame(activeRaf);
 		};
 	}, [gl, scene, camera]);
 
