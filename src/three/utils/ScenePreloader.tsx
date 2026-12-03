@@ -51,9 +51,15 @@ export function ScenePreloader({ onReady }: ScenePreloaderProps) {
 			try {
 				// 1. Force GPU upload & mipmap generation for every texture in the scene
 				const uploadedTextures = new Set<THREE.Texture>();
+				const prevFrustumCulled = new Map<THREE.Mesh, boolean>();
+
 				scene.traverse((obj) => {
 					const mesh = obj as THREE.Mesh;
-					if (!mesh.isMesh || !mesh.material) return;
+					if (!mesh.isMesh) return;
+					prevFrustumCulled.set(mesh, mesh.frustumCulled);
+					mesh.frustumCulled = false;
+
+					if (!mesh.material) return;
 					const mats = Array.isArray(mesh.material)
 						? mesh.material
 						: [mesh.material];
@@ -73,11 +79,30 @@ export function ScenePreloader({ onReady }: ScenePreloaderProps) {
 					}
 				});
 
-				// 2. Compile all shaders across the entire scene graph (bypasses frustum culling)
-				if (typeof gl.compileAsync === "function") {
-					await gl.compileAsync(scene, camera);
-				} else {
-					gl.compile(scene, camera);
+				try {
+					// 2. Compile all shaders across the entire scene graph
+					if (typeof gl.compileAsync === "function") {
+						await gl.compileAsync(scene, camera);
+					} else {
+						gl.compile(scene, camera);
+					}
+
+					// 3. Force actual WebGL draw calls (VBO/VAO uploads, shadow maps, and
+					//    fragment shader texture sampling) in both forward and rear views.
+					const prevQuat = camera.quaternion.clone();
+					try {
+						gl.render(scene, camera);
+						camera.rotateY(Math.PI);
+						camera.updateMatrixWorld(true);
+						gl.render(scene, camera);
+					} finally {
+						camera.quaternion.copy(prevQuat);
+						camera.updateMatrixWorld(true);
+					}
+				} finally {
+					for (const [mesh, original] of prevFrustumCulled) {
+						mesh.frustumCulled = original;
+					}
 				}
 			} catch (err) {
 				console.warn("ScenePreloader warmup warning:", err);
