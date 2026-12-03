@@ -3,14 +3,25 @@ import Scene from "@/three/Scene.tsx";
 import Header from "@/sections/Header.tsx";
 import SideMenu from "@/sections/SideMenu.tsx";
 import ControlsHint from "@/components/ui/ControlsHint.tsx";
+import LoadingScreen from "@/components/ui/LoadingScreen.tsx";
 import SectionOverlay from "@/components/ui/overlay/SectionOverlay.tsx";
 import { MenuType } from "@/constants/menuConfig.ts";
 import "@/pages/WorkSpacePage.css";
 
 export function WorkSpacePage() {
+	const [isSceneReady, setIsSceneReady] = useState(false);
+	const [hasStarted, setHasStarted] = useState(false);
 	const [activeSection, setActiveSection] = useState<MenuType | null>(
 		MenuType.Hero
 	);
+
+	const handleSceneReady = useCallback(() => {
+		setIsSceneReady(true);
+	}, []);
+
+	const handleStart = useCallback(() => {
+		setHasStarted(true);
+	}, []);
 
 	const handleSectionChange = useCallback((section: MenuType) => {
 		// Toggle: clicking the active tab again collapses the overlay
@@ -23,7 +34,7 @@ export function WorkSpacePage() {
 
 	// Global Escape listener to unfocus section from anywhere
 	useEffect(() => {
-		if (activeSection === null) return;
+		if (!hasStarted || activeSection === null) return;
 		const handleKeyDown = (e: KeyboardEvent) => {
 			if (e.key === "Escape") {
 				setActiveSection(null);
@@ -33,15 +44,17 @@ export function WorkSpacePage() {
 		return () => {
 			window.removeEventListener("keydown", handleKeyDown);
 		};
-	}, [activeSection]);
+	}, [hasStarted, activeSection]);
 
 	return (
 		<main className="workspace-container">
-			{/* Fullscreen 3D Room — always interactive */}
+			{/* Fullscreen 3D Room — preloads behind the loading screen */}
 			<div className="scene-container">
 				<Scene
 					activeSection={activeSection}
 					onExitSection={handleClose}
+					onReady={handleSceneReady}
+					controlsEnabled={hasStarted}
 				/>
 			</div>
 
@@ -66,6 +79,12 @@ export function WorkSpacePage() {
 			<SectionOverlay
 				activeSection={activeSection}
 				onClose={handleClose}
+			/>
+
+			<LoadingScreen
+				isReady={isSceneReady}
+				visible={!hasStarted}
+				onStart={handleStart}
 			/>
 		</main>
 	);

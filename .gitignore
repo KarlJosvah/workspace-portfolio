@@ -12,6 +12,7 @@ dist/
 dist-ssr/
 docs/
 scripts/
+refs/
 *.local
 
 # Editor directories and files

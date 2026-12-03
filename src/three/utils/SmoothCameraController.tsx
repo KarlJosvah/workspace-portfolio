@@ -26,6 +26,8 @@ export interface SmoothCameraControllerProps {
 	spawnNodeName?: string;
 	/** GLB node name the camera should initially look at (default "Desk") */
 	lookAtTarget?: string;
+	/** Whether user walk/look input is enabled (default true) */
+	enabled?: boolean;
 	/** Current active menu section to glide towards */
 	activeSection?: MenuType | null;
 	/** Callback when user walks out or cancels focus to return to standing */
@@ -54,6 +56,7 @@ export function SmoothCameraController({
 	initialPitch = -0.12,
 	spawnNodeName = "SpawnPoint",
 	lookAtTarget = "Desk",
+	enabled = true,
 	activeSection = null,
 	onExitSection,
 }: SmoothCameraControllerProps) {
@@ -62,8 +65,18 @@ export function SmoothCameraController({
 
 	const onExitSectionRef = useRef(onExitSection);
 	const activeSectionRef = useRef(activeSection);
+	const enabledRef = useRef(enabled);
 	const standingHeightRef = useRef(height);
 	const hasInitializedRef = useRef(false);
+
+	useEffect(() => {
+		enabledRef.current = enabled;
+		if (!enabled) {
+			activeKeys.current.clear();
+			isDragging.current = false;
+			velocity.current.set(0, 0, 0);
+		}
+	}, [enabled]);
 
 	useEffect(() => {
 		onExitSectionRef.current = onExitSection;
@@ -188,6 +201,7 @@ export function SmoothCameraController({
 	// Keyboard controls (WASD & Directional Arrows)
 	useEffect(() => {
 		const handleKeyDown = (e: KeyboardEvent) => {
+			if (!enabledRef.current) return;
 			const target = e.target as HTMLElement | null;
 			if (
 				target &&
@@ -259,6 +273,7 @@ export function SmoothCameraController({
 		const canvas = gl.domElement;
 
 		const handlePointerDown = (e: PointerEvent) => {
+			if (!enabledRef.current) return;
 			if (e.button !== 0 && e.pointerType === "mouse") return;
 			isDragging.current = true;
 			lastPointer.current = { x: e.clientX, y: e.clientY };

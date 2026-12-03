@@ -4,6 +4,7 @@ import { Stats } from "@react-three/drei";
 import { Bloom, EffectComposer } from "@react-three/postprocessing";
 import type * as THREE from "three";
 import SmoothCameraController from "@/three/utils/SmoothCameraController.tsx";
+import { ScenePreloader } from "@/three/utils/ScenePreloader.tsx";
 import Room from "@/three/Room.tsx";
 import { RoomLighting } from "@/three/sections/RoomLighting.tsx";
 import { MenuType } from "@/constants/menuConfig.ts";
@@ -19,12 +20,16 @@ interface SceneProps {
 	activeSection?: MenuType | null;
 	onExitSection?: () => void;
 	showStats?: boolean;
+	onReady?: () => void;
+	controlsEnabled?: boolean;
 }
 
 export function Scene({
 	activeSection = null,
 	onExitSection,
 	showStats: controlledShowStats,
+	onReady,
+	controlsEnabled = true,
 }: SceneProps) {
 	const [showHelpers, setShowHelpers] = useState(false);
 	const [internalShowStats, setInternalShowStats] = useState(false);
@@ -100,12 +105,14 @@ export function Scene({
 					activeSection={activeSection}
 					onExitSection={onExitSection}
 				/>
+				<ScenePreloader onReady={onReady} />
 				{/* First-person camera controller: Look-around in place & WASD 2D walk (No zoom) */}
 				<SmoothCameraController
 					height={CAMERA_CONFIG.PLAYER_HEIGHT}
 					speed={CAMERA_CONFIG.WALK_SPEED}
 					spawnNodeName="SpawnPoint"
 					lookAtTarget="Desk"
+					enabled={controlsEnabled}
 					activeSection={activeSection}
 					onExitSection={onExitSection}
 				/>
