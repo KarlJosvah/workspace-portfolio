@@ -143,6 +143,8 @@ export type GLTFResult = GLTF & {
 		PacmanGhostPink: THREE.Mesh;
 		PacmanGhostRed: THREE.Mesh;
 		GameOfFifteen: THREE.Mesh;
+		BeanBag: THREE.Mesh;
+		BeatAnim: THREE.Mesh;
 		// Camera spawn marker (not rendered in scene)
 		SpawnPoint: THREE.Mesh;
 		[key: string]: THREE.Mesh;

@@ -114,6 +114,12 @@ export function DeskStation({
 				castShadow
 				receiveShadow
 			/>
+			<RoomMesh
+				node={nodes.BeatAnim}
+				material={glowMaterials.subtle}
+				castShadow
+				receiveShadow
+			/>
 		</group>
 	);
 }

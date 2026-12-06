@@ -62,7 +62,7 @@ export function LoadingScreen({
 	isReady,
 	visible,
 	onStart,
-	moveSpeed = 250,
+	moveSpeed = 450,
 	moveInterval = 120,
 	messageInterval = 4000,
 }: LoadingScreenProps) {

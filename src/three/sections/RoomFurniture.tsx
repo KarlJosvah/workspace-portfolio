@@ -87,6 +87,22 @@ function getStickyNotesSheets(nodes: GLTFResult["nodes"]): THREE.Mesh[] {
 		);
 }
 
+/**
+ * All Gym.Badges.* nodes (e.g. Kanto badges on the fridge).
+ */
+function getGymBadges(nodes: GLTFResult["nodes"]): THREE.Mesh[] {
+	return (Object.values(nodes) as THREE.Mesh[])
+		.filter(
+			(n) =>
+				n != null &&
+				Boolean((n as THREE.Mesh).isMesh) &&
+				/^Gym\.?Badges/i.test(n.name)
+		)
+		.sort((a, b) =>
+			a.name.localeCompare(b.name, undefined, { numeric: true })
+		);
+}
+
 /* ---------------------------------------------------------------
  * 5. Room Storage & Appliances
  * -------------------------------------------------------------- */
@@ -103,6 +119,7 @@ export function RoomFurniture({
 		() => getStickyNotesSheets(nodes),
 		[nodes]
 	);
+	const gymBadges = useMemo(() => getGymBadges(nodes), [nodes]);
 	return (
 		<group name="RoomFurniture">
 			<RoomMesh
@@ -174,6 +191,12 @@ export function RoomFurniture({
 			<RoomMesh
 				node={nodes.Molecules}
 				material={glowMaterials.subtle}
+				castShadow
+				receiveShadow
+			/>
+			<RoomMesh
+				node={nodes.Rocket}
+				material={glowMaterials.standard}
 				castShadow
 				receiveShadow
 			/>
@@ -427,6 +450,17 @@ export function RoomFurniture({
 					key={sheet.name}
 					node={sheet}
 					material={glowMaterials.standard}
+					castShadow
+					receiveShadow
+				/>
+			))}
+
+			{/* ── Kanto Gym Badges (dynamic) ────────────────────── */}
+			{gymBadges.map((badge) => (
+				<RoomMesh
+					key={badge.name}
+					node={badge}
+					material={glowMaterials.subtle}
 					castShadow
 					receiveShadow
 				/>

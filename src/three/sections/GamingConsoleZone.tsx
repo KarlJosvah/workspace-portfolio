@@ -306,7 +306,7 @@ export function GamingConsoleZone({
 				receiveShadow
 			/>
 			<RoomMesh
-				node={nodes.Rocket}
+				node={nodes.BeanBag}
 				material={glowMaterials.standard}
 				castShadow
 				receiveShadow
