@@ -465,6 +465,32 @@ export function RoomFurniture({
 					receiveShadow
 				/>
 			))}
+
+			{/* ── Desk Wall Shelf & Samurai Swords ──────────────── */}
+			<RoomMesh
+				node={nodes.Shelve002}
+				material={glowMaterials.standard}
+				castShadow
+				receiveShadow
+			/>
+			<RoomMesh
+				node={nodes.Katana}
+				material={glowMaterials.standard}
+				castShadow
+				receiveShadow
+			/>
+			<RoomMesh
+				node={nodes.Wakizashi}
+				material={glowMaterials.standard}
+				castShadow
+				receiveShadow
+			/>
+			<RoomMesh
+				node={nodes.Tantō}
+				material={glowMaterials.standard}
+				castShadow
+				receiveShadow
+			/>
 		</group>
 	);
 }

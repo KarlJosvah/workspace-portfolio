@@ -74,6 +74,18 @@ export function ComputerSetup({
 				castShadow
 				receiveShadow
 			/>
+			<RoomMesh
+				node={nodes.PowerButton}
+				material={glowMaterials.subtle}
+				castShadow
+				receiveShadow
+			/>
+			<RoomMesh
+				node={nodes.PCTowerScreen}
+				material={glowMaterials.screen}
+				castShadow
+				receiveShadow
+			/>
 
 			{/* ── Monitor001 → Featured Projects ── */}
 			<RoomMesh

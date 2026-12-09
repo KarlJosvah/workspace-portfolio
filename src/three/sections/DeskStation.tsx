@@ -120,6 +120,12 @@ export function DeskStation({
 				castShadow
 				receiveShadow
 			/>
+			<RoomMesh
+				node={nodes.FootRest}
+				material={glowMaterials.standard}
+				castShadow
+				receiveShadow
+			/>
 		</group>
 	);
 }

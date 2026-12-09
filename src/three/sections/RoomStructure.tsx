@@ -78,6 +78,12 @@ export function RoomStructure({ nodes, glowMaterials }: RoomSubComponentProps) {
 				castShadow
 				receiveShadow
 			/>
+			<RoomMesh
+				node={nodes.RailWay}
+				material={glowMaterials.standard}
+				castShadow
+				receiveShadow
+			/>
 			<CeilingLamps nodes={nodes} glowMaterials={glowMaterials} />
 			<WallClock nodes={nodes} glowMaterials={glowMaterials} />
 			<TriangleWallLEDs nodes={nodes} glowMaterials={glowMaterials} />

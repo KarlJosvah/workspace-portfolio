@@ -145,6 +145,14 @@ export type GLTFResult = GLTF & {
 		GameOfFifteen: THREE.Mesh;
 		BeanBag: THREE.Mesh;
 		BeatAnim: THREE.Mesh;
+		FootRest: THREE.Mesh;
+		PCTowerScreen: THREE.Mesh;
+		PowerButton: THREE.Mesh;
+		Shelve002: THREE.Mesh;
+		Katana: THREE.Mesh;
+		Wakizashi: THREE.Mesh;
+		Tantō: THREE.Mesh;
+		RailWay: THREE.Mesh;
 		// Camera spawn marker (not rendered in scene)
 		SpawnPoint: THREE.Mesh;
 		[key: string]: THREE.Mesh;
