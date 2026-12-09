@@ -1,0 +1,55 @@
+switch_games = [
+    "Mario Kart 8 Deluxe",
+    "New Super Mario Bros. U Deluxe",
+    "Super Mario Bros. Wonder",
+    "Super Smash Bros. Ultimate",
+    "Pokémon Scarlet",
+    "Pokémon Violet",
+    "Pokémon Sword",
+    "Pokémon Shield",
+    "Pokémon: Let's Go, Pikachu!",
+    "Pokémon: Let's Go, Eevee!",
+    "Pokémon Brilliant Diamond",
+    "Pokémon Shining Pearl",
+    "Pokémon Legends: Arceus",
+    "The Legend of Zelda: Tears of the Kingdom",
+    "The Legend of Zelda: Breath of the Wild",
+    "Splatoon 2"
+]
+
+ds_games = [
+    "NDS - New Super Mario Bros.",
+    "3DS - New Super Mario Bros. 2",
+    "NDS - Mario Kart DS",
+    "3DS - Mario Kart 7",
+    "3DS - Super Mario 3D Land",
+    "3DS - Super Smash Bros. for Nintendo 3DS",
+    "NDS - Pokémon Diamond",
+    "NDS - Pokémon Pearl",
+    "NDS - Pokémon Platinum",
+    "3DS - Pokémon X",
+    "3DS - Pokémon Y",
+    "3DS - Pokémon Sun",
+    "3DS - Pokémon Moon",
+    "NDS - Pokémon Black",
+    "NDS - Pokémon White",
+    "NDS - Pokémon Black 2",
+    "NDS - Pokémon White 2",
+    "3DS - Pokémon Omega Ruby",
+    "3DS - Pokémon Alpha Sapphire",
+    "NDS - Pokémon HeartGold",
+    "NDS - Pokémon SoulSilver",
+    "3DS - Pokémon Ultra Sun",
+    "3DS - Pokémon Ultra Moon",
+    "NDS - Pokémon Mystery Dungeon: Explorers of Time & Darkness",
+    "3DS - Tomodachi Life",
+    "3DS - The Legend of Zelda: Ocarina of Time 3D",
+    "NDS - The Legend of Zelda: Phantom Hourglass"
+]
+
+print()
+len_s = len(switch_games)
+len_d = len(ds_games)
+print(len_s)
+print(len_d)
+print(str(len_s + len_d))
