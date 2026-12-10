@@ -126,6 +126,25 @@ export function DeskStation({
 				castShadow
 				receiveShadow
 			/>
+			<RoomMesh
+				node={nodes.DeskFanSupport}
+				material={glowMaterials.standard}
+				castShadow
+				receiveShadow
+			>
+				<RoomMesh
+					node={nodes.DeskFan}
+					material={glowMaterials.standard}
+					castShadow
+					receiveShadow
+				/>
+				<RoomMesh
+					node={nodes.DeskFanPropellers}
+					material={glowMaterials.standard}
+					castShadow
+					receiveShadow
+				/>
+			</RoomMesh>
 		</group>
 	);
 }

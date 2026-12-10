@@ -153,6 +153,9 @@ export type GLTFResult = GLTF & {
 		Wakizashi: THREE.Mesh;
 		Tantō: THREE.Mesh;
 		RailWay: THREE.Mesh;
+		DeskFan: THREE.Mesh;
+		DeskFanSupport: THREE.Mesh;
+		DeskFanPropellers: THREE.Mesh;
 		// Camera spawn marker (not rendered in scene)
 		SpawnPoint: THREE.Mesh;
 		[key: string]: THREE.Mesh;
