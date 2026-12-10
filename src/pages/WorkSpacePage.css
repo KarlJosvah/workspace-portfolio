@@ -37,3 +37,20 @@
 	border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12)) !important;
 	cursor: pointer;
 }
+
+/* -------------------------------------------------------------
+ * Center Look-At Reticle Dot
+ * ------------------------------------------------------------*/
+.center-reticle {
+	position: fixed;
+	top: 50%;
+	left: 50%;
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.9);
+	box-shadow: 0 0 4px rgba(0, 0, 0, 0.65);
+	transform: translate(-50%, -50%);
+	pointer-events: none;
+	z-index: 50;
+}

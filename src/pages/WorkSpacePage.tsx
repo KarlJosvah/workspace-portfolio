@@ -81,6 +81,11 @@ export function WorkSpacePage() {
 				onClose={handleClose}
 			/>
 
+			{/* Center look-at reticle dot */}
+			{hasStarted && (
+				<div className="center-reticle" aria-hidden="true" />
+			)}
+
 			<LoadingScreen
 				isReady={isSceneReady}
 				visible={!hasStarted}

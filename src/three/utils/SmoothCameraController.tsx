@@ -75,8 +75,11 @@ export function SmoothCameraController({
 			activeKeys.current.clear();
 			isDragging.current = false;
 			velocity.current.set(0, 0, 0);
+			if (document.pointerLockElement === gl.domElement) {
+				document.exitPointerLock?.();
+			}
 		}
-	}, [enabled]);
+	}, [enabled, gl]);
 
 	useEffect(() => {
 		onExitSectionRef.current = onExitSection;
@@ -214,8 +217,11 @@ export function SmoothCameraController({
 
 			const key = e.key.toLowerCase();
 
-			// Pressing Escape exits the active section and stands up
+			// Pressing Escape exits pointer lock (if active) and exits the active section
 			if (e.key === "Escape") {
+				if (document.pointerLockElement === gl.domElement) {
+					document.exitPointerLock?.();
+				}
 				if (activeSectionRef.current !== null) {
 					onExitSectionRef.current?.();
 				}
@@ -266,14 +272,35 @@ export function SmoothCameraController({
 			window.removeEventListener("keyup", handleKeyUp);
 			window.removeEventListener("blur", handleBlur);
 		};
-	}, []);
+	}, [gl.domElement]);
 
-	// First-person mouse & touch drag-to-look (Look around in place)
+	// First-person mouse & touch drag-to-look + right-click FPS Pointer Lock
 	useEffect(() => {
 		const canvas = gl.domElement;
 
+		const handleContextMenu = (e: MouseEvent) => {
+			e.preventDefault();
+		};
+
 		const handlePointerDown = (e: PointerEvent) => {
 			if (!enabledRef.current) return;
+
+			// Right-click captures mouse via Pointer Lock for FPS look
+			if (e.button === 2) {
+				e.preventDefault();
+				if (document.pointerLockElement !== canvas) {
+					try {
+						Promise.resolve(canvas.requestPointerLock?.()).catch(
+							() => {}
+						);
+					} catch {
+						// Ignore pointer lock rejection (e.g. user/browser policy)
+					}
+				}
+				return;
+			}
+
+			if (document.pointerLockElement === canvas) return;
 			if (e.button !== 0 && e.pointerType === "mouse") return;
 			isDragging.current = true;
 			lastPointer.current = { x: e.clientX, y: e.clientY };
@@ -281,13 +308,22 @@ export function SmoothCameraController({
 		};
 
 		const handlePointerMove = (e: PointerEvent) => {
-			if (!isDragging.current) return;
+			if (!enabledRef.current) return;
+			const isLocked = document.pointerLockElement === canvas;
+			if (!isLocked && !isDragging.current) return;
 
-			const deltaX = e.clientX - lastPointer.current.x;
-			const deltaY = e.clientY - lastPointer.current.y;
-			lastPointer.current = { x: e.clientX, y: e.clientY };
+			const deltaX = isLocked
+				? e.movementX
+				: e.clientX - lastPointer.current.x;
+			const deltaY = isLocked
+				? e.movementY
+				: e.clientY - lastPointer.current.y;
 
-			// Cancel waypoint transition seamlessly if user drags mouse to look
+			if (!isLocked) {
+				lastPointer.current = { x: e.clientX, y: e.clientY };
+			}
+
+			// Cancel waypoint transition seamlessly if user looks around
 			if (isTransitioning.current && (deltaX !== 0 || deltaY !== 0)) {
 				isTransitioning.current = false;
 				targetYaw.current = currentYaw.current;
@@ -308,20 +344,38 @@ export function SmoothCameraController({
 
 		const handlePointerUp = () => {
 			isDragging.current = false;
-			canvas.style.cursor = "grab";
+			if (document.pointerLockElement !== canvas) {
+				canvas.style.cursor = "grab";
+			}
+		};
+
+		const handlePointerLockChange = () => {
+			const isLocked = document.pointerLockElement === canvas;
+			isDragging.current = false;
+			canvas.style.cursor = isLocked ? "none" : "grab";
 		};
 
 		canvas.style.cursor = "grab";
+		canvas.addEventListener("contextmenu", handleContextMenu);
 		canvas.addEventListener("pointerdown", handlePointerDown);
 		window.addEventListener("pointermove", handlePointerMove);
 		window.addEventListener("pointerup", handlePointerUp);
 		window.addEventListener("pointercancel", handlePointerUp);
+		document.addEventListener("pointerlockchange", handlePointerLockChange);
 
 		return () => {
+			canvas.removeEventListener("contextmenu", handleContextMenu);
 			canvas.removeEventListener("pointerdown", handlePointerDown);
 			window.removeEventListener("pointermove", handlePointerMove);
 			window.removeEventListener("pointerup", handlePointerUp);
 			window.removeEventListener("pointercancel", handlePointerUp);
+			document.removeEventListener(
+				"pointerlockchange",
+				handlePointerLockChange
+			);
+			if (document.pointerLockElement === canvas) {
+				document.exitPointerLock?.();
+			}
 		};
 	}, [gl, sensitivity]);
 
