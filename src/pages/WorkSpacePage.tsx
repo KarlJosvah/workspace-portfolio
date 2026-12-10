@@ -11,6 +11,7 @@ import "@/pages/WorkSpacePage.css";
 export function WorkSpacePage() {
 	const [isSceneReady, setIsSceneReady] = useState(false);
 	const [hasStarted, setHasStarted] = useState(false);
+	const [lookAtItem, setLookAtItem] = useState<string | null>(null);
 	const [activeSection, setActiveSection] = useState<MenuType | null>(
 		MenuType.Hero
 	);
@@ -55,6 +56,7 @@ export function WorkSpacePage() {
 					onExitSection={handleClose}
 					onReady={handleSceneReady}
 					controlsEnabled={hasStarted}
+					onLookAtChange={setLookAtItem}
 				/>
 			</div>
 
@@ -80,6 +82,13 @@ export function WorkSpacePage() {
 				activeSection={activeSection}
 				onClose={handleClose}
 			/>
+
+			{/* Top-center look-at HUD */}
+			{hasStarted && lookAtItem && (
+				<div className="look-at-hud" role="status" aria-live="polite">
+					<span className="look-at-hud-label">{lookAtItem}</span>
+				</div>
+			)}
 
 			{/* Center look-at reticle dot */}
 			{hasStarted && (

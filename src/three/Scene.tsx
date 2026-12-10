@@ -5,6 +5,7 @@ import { Bloom, EffectComposer } from "@react-three/postprocessing";
 import type * as THREE from "three";
 import SmoothCameraController from "@/three/utils/SmoothCameraController.tsx";
 import { ScenePreloader } from "@/three/utils/ScenePreloader.tsx";
+import { LookAtDetector } from "@/three/utils/LookAtDetector.tsx";
 import Room from "@/three/Room.tsx";
 import { RoomLighting } from "@/three/sections/RoomLighting.tsx";
 import { MenuType } from "@/constants/menuConfig.ts";
@@ -22,6 +23,7 @@ interface SceneProps {
 	showStats?: boolean;
 	onReady?: () => void;
 	controlsEnabled?: boolean;
+	onLookAtChange?: (itemName: string | null) => void;
 }
 
 export function Scene({
@@ -30,6 +32,7 @@ export function Scene({
 	showStats: controlledShowStats,
 	onReady,
 	controlsEnabled = true,
+	onLookAtChange,
 }: SceneProps) {
 	const [showHelpers, setShowHelpers] = useState(false);
 	const [internalShowStats, setInternalShowStats] = useState(false);
@@ -106,6 +109,11 @@ export function Scene({
 					onExitSection={onExitSection}
 				/>
 				<ScenePreloader onReady={onReady} />
+				<LookAtDetector
+					enabled={controlsEnabled}
+					maxDistance={2.5}
+					onTargetChange={onLookAtChange}
+				/>
 				{/* First-person camera controller: Look-around in place & WASD 2D walk (No zoom) */}
 				<SmoothCameraController
 					height={CAMERA_CONFIG.PLAYER_HEIGHT}
