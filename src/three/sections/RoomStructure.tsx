@@ -12,7 +12,7 @@ export function RoomStructure({ nodes, glowMaterials }: RoomSubComponentProps) {
 		<group name="RoomStructure">
 			<RoomMesh
 				node={nodes.Floor}
-				material={glowMaterials.standard}
+				material={glowMaterials.subtle}
 				receiveShadow
 			/>
 			<RoomMesh

@@ -128,6 +128,7 @@ export type GLTFResult = GLTF & {
 		Rotary: THREE.Mesh;
 		MineSweeper: THREE.Mesh;
 		YieldSign: THREE.Mesh;
+		TrafficCone: THREE.Mesh;
 		WhiteBoard: THREE.Mesh;
 		WhiteBoardMarkers: THREE.Mesh;
 		WhiteBoardMarkersHanger: THREE.Mesh;

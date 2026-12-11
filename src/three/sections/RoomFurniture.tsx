@@ -103,6 +103,18 @@ function getGymBadges(nodes: GLTFResult["nodes"]): THREE.Mesh[] {
 		);
 }
 
+/**
+ * All Gym.Badges.* nodes (e.g. Kanto badges on the fridge).
+ */
+function getRaceCircuits(nodes: GLTFResult["nodes"]): THREE.Mesh[] {
+	return (Object.values(nodes) as THREE.Mesh[]).filter(
+		(n) =>
+			n != null &&
+			Boolean((n as THREE.Mesh).isMesh) &&
+			/^Race\.?Circuit/i.test(n.name)
+	);
+}
+
 /* ---------------------------------------------------------------
  * 5. Room Storage & Appliances
  * -------------------------------------------------------------- */
@@ -120,6 +132,7 @@ export function RoomFurniture({
 		[nodes]
 	);
 	const gymBadges = useMemo(() => getGymBadges(nodes), [nodes]);
+	const raceCircuits = useMemo(() => getRaceCircuits(nodes), [nodes]);
 	return (
 		<group name="RoomFurniture">
 			<RoomMesh
@@ -345,6 +358,12 @@ export function RoomFurniture({
 				receiveShadow
 			/>
 			<RoomMesh
+				node={nodes.TrafficCone}
+				material={glowMaterials.subtle}
+				castShadow
+				receiveShadow
+			/>
+			<RoomMesh
 				node={nodes.PokerChips}
 				material={glowMaterials.standard}
 				castShadow
@@ -491,6 +510,17 @@ export function RoomFurniture({
 				castShadow
 				receiveShadow
 			/>
+
+			{/* ── Race Circuit (dynamic) ────────────────────── */}
+			{raceCircuits.map((track) => (
+				<RoomMesh
+					key={track.name}
+					node={track}
+					material={glowMaterials.subtle}
+					castShadow
+					receiveShadow
+				/>
+			))}
 		</group>
 	);
 }
