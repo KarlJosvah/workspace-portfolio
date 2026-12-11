@@ -106,7 +106,7 @@ export function Scene({
 			{showStats && <Stats className="fps-stats" showPanel={0} />}
 
 			<Suspense fallback={null}>
-				<RoomLighting showHelpers={showHelpers} shadowLamps={"all"} />
+				<RoomLighting showHelpers={showHelpers} shadowLamps={[1, 2, 3, 4, 9, 10, 11, 12]} />
 				<Room
 					activeSection={activeSection}
 					onExitSection={onExitSection}
