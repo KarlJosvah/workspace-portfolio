@@ -1,14 +1,23 @@
 import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import {
+	findRegistryInteraction,
+	type InteractableDefinition,
+} from "@/constants/interactions.ts";
+
+export interface LookAtTarget {
+	label: string;
+	interaction: InteractableDefinition | null;
+}
 
 export interface LookAtDetectorProps {
-	/** Whether raycasting is active (disabled during loading screen) */
+	/** Whether raycasting is active (disabled during loading screen / modals) */
 	enabled?: boolean;
 	/** Maximum detection distance in scene units/meters (default 1.5) */
 	maxDistance?: number;
-	/** Called only when the looked-at item name changes (null when nothing in range) */
-	onTargetChange?: (itemName: string | null) => void;
+	/** Called only when the looked-at target changes (null when nothing in range) */
+	onTargetChange?: (target: LookAtTarget | null) => void;
 }
 
 const IGNORED_NAMES = new Set(["Floor", "Wall", "Ceiling"]);
@@ -29,6 +38,31 @@ function formatItemName(rawName: string): string {
 		.trim();
 }
 
+/**
+ * Hybrid interaction resolver:
+ * 1. Walks up the Three.js parent chain (parent bubbling for multi-part objects).
+ * 2. Checks component-level `userData.interaction` first (override).
+ * 3. Falls back to the central `INTERACTION_REGISTRY`.
+ */
+function resolveInteractable(
+	obj: THREE.Object3D | null
+): InteractableDefinition | null {
+	let curr: THREE.Object3D | null = obj;
+	while (curr) {
+		const override = curr.userData?.interaction as
+			| InteractableDefinition
+			| undefined;
+		if (override) return override;
+
+		if (curr.name) {
+			const registered = findRegistryInteraction(curr.name);
+			if (registered) return registered;
+		}
+		curr = curr.parent;
+	}
+	return null;
+}
+
 export function LookAtDetector({
 	enabled = true,
 	maxDistance = 1.5,
@@ -36,7 +70,7 @@ export function LookAtDetector({
 }: LookAtDetectorProps) {
 	const { camera, scene } = useThree();
 	const onTargetChangeRef = useRef(onTargetChange);
-	const lastTargetRef = useRef<string | null>(null);
+	const lastKeyRef = useRef<string | null>(null);
 	const elapsedRef = useRef(0);
 
 	useEffect(() => {
@@ -44,8 +78,8 @@ export function LookAtDetector({
 	}, [onTargetChange]);
 
 	useEffect(() => {
-		if (!enabled && lastTargetRef.current !== null) {
-			lastTargetRef.current = null;
+		if (!enabled && lastKeyRef.current !== null) {
+			lastKeyRef.current = null;
 			onTargetChangeRef.current?.(null);
 		}
 	}, [enabled]);
@@ -64,7 +98,7 @@ export function LookAtDetector({
 		_hits.length = 0;
 		_raycaster.intersectObjects(scene.children, true, _hits);
 
-		let nextTarget: string | null = null;
+		let nextTarget: LookAtTarget | null = null;
 		for (const hit of _hits) {
 			const obj = hit.object;
 			if (!obj.visible || !(obj as THREE.Mesh).isMesh) continue;
@@ -72,13 +106,21 @@ export function LookAtDetector({
 			if (!name) continue;
 			// Closest solid hit blocks anything behind it; ignore room shell surfaces
 			if (!IGNORED_NAMES.has(name)) {
-				nextTarget = formatItemName(name);
+				const interaction = resolveInteractable(obj);
+				nextTarget = {
+					label: interaction?.label ?? formatItemName(name),
+					interaction,
+				};
 			}
 			break;
 		}
 
-		if (nextTarget !== lastTargetRef.current) {
-			lastTargetRef.current = nextTarget;
+		const nextKey = nextTarget
+			? `${nextTarget.interaction?.id ?? "none"}:${nextTarget.label}:${nextTarget.interaction?.prompt ?? ""}`
+			: null;
+
+		if (nextKey !== lastKeyRef.current) {
+			lastKeyRef.current = nextKey;
 			onTargetChangeRef.current?.(nextTarget);
 		}
 	});

@@ -6,12 +6,22 @@ import ControlsHint from "@/components/ui/ControlsHint.tsx";
 import LoadingScreen from "@/components/ui/LoadingScreen.tsx";
 import SectionOverlay from "@/components/ui/overlay/SectionOverlay.tsx";
 import { MenuType } from "@/constants/menuConfig.ts";
+import type { LookAtTarget } from "@/three/utils/LookAtDetector.tsx";
 import "@/pages/WorkSpacePage.css";
+
+interface InspectedItem {
+	title: string;
+	subtitle?: string;
+	description: string;
+}
 
 export function WorkSpacePage() {
 	const [isSceneReady, setIsSceneReady] = useState(false);
 	const [hasStarted, setHasStarted] = useState(false);
-	const [lookAtItem, setLookAtItem] = useState<string | null>(null);
+	const [lookAtTarget, setLookAtTarget] = useState<LookAtTarget | null>(null);
+	const [inspectedItem, setInspectedItem] = useState<InspectedItem | null>(
+		null
+	);
 	const [activeSection, setActiveSection] = useState<MenuType | null>(
 		MenuType.Hero
 	);
@@ -33,19 +43,70 @@ export function WorkSpacePage() {
 		setActiveSection(null);
 	}, []);
 
-	// Global Escape listener to unfocus section from anywhere
+	// Global Escape listener: close inspect modal first, otherwise unfocus section
 	useEffect(() => {
-		if (!hasStarted || activeSection === null) return;
+		if (!hasStarted) return;
+		if (inspectedItem === null && activeSection === null) return;
 		const handleKeyDown = (e: KeyboardEvent) => {
 			if (e.key === "Escape") {
-				setActiveSection(null);
+				if (inspectedItem !== null) {
+					setInspectedItem(null);
+				} else if (activeSection !== null) {
+					setActiveSection(null);
+				}
 			}
 		};
 		window.addEventListener("keydown", handleKeyDown);
 		return () => {
 			window.removeEventListener("keydown", handleKeyDown);
 		};
-	}, [hasStarted, activeSection]);
+	}, [hasStarted, inspectedItem, activeSection]);
+
+	// Global 'E' key listener to trigger interaction with the looked-at object
+	useEffect(() => {
+		if (!hasStarted || inspectedItem !== null) return;
+		const interaction = lookAtTarget?.interaction;
+		if (!interaction) return;
+
+		const handleKeyDown = (e: KeyboardEvent) => {
+			const target = e.target as HTMLElement | null;
+			if (
+				target &&
+				(target.tagName === "INPUT" ||
+					target.tagName === "TEXTAREA" ||
+					target.isContentEditable)
+			) {
+				return;
+			}
+			if (e.key !== "e" && e.key !== "E") return;
+			if (e.repeat) return;
+
+			e.preventDefault();
+			const { action } = interaction;
+			if (action.type === "custom") {
+				action.onInteract();
+			} else if (action.type === "section") {
+				if (document.pointerLockElement) {
+					document.exitPointerLock?.();
+				}
+				setActiveSection(action.section);
+			} else if (action.type === "inspect") {
+				if (document.pointerLockElement) {
+					document.exitPointerLock?.();
+				}
+				setInspectedItem({
+					title: action.title,
+					subtitle: action.subtitle,
+					description: action.description,
+				});
+			}
+		};
+
+		window.addEventListener("keydown", handleKeyDown);
+		return () => {
+			window.removeEventListener("keydown", handleKeyDown);
+		};
+	}, [hasStarted, inspectedItem, lookAtTarget]);
 
 	return (
 		<main className="workspace-container">
@@ -55,8 +116,8 @@ export function WorkSpacePage() {
 					activeSection={activeSection}
 					onExitSection={handleClose}
 					onReady={handleSceneReady}
-					controlsEnabled={hasStarted}
-					onLookAtChange={setLookAtItem}
+					controlsEnabled={hasStarted && inspectedItem === null}
+					onLookAtChange={setLookAtTarget}
 				/>
 			</div>
 
@@ -84,14 +145,70 @@ export function WorkSpacePage() {
 			/>
 
 			{/* Top-center look-at HUD */}
-			{hasStarted && lookAtItem && (
+			{hasStarted && lookAtTarget && inspectedItem === null && (
 				<div className="look-at-hud" role="status" aria-live="polite">
-					<span className="look-at-hud-label">{lookAtItem}</span>
+					<span className="look-at-hud-label">
+						{lookAtTarget.label}
+					</span>
+				</div>
+			)}
+
+			{/* Bottom-center interact prompt HUD */}
+			{hasStarted &&
+				lookAtTarget?.interaction &&
+				inspectedItem === null && (
+					<div
+						className="interact-hud"
+						role="status"
+						aria-live="polite"
+					>
+						<kbd className="look-at-keycap">E</kbd>
+						<span className="interact-hud-prompt">
+							{lookAtTarget.interaction.prompt ?? "Interact"}
+						</span>
+					</div>
+				)}
+
+			{/* Inspectable item modal */}
+			{inspectedItem && (
+				<div
+					className="inspect-modal-backdrop"
+					onClick={() => setInspectedItem(null)}
+					role="dialog"
+					aria-modal="true"
+					aria-labelledby="inspect-modal-title"
+				>
+					<div
+						className="inspect-modal-card"
+						onClick={(e) => e.stopPropagation()}
+					>
+						{inspectedItem.subtitle && (
+							<span className="inspect-modal-subtitle">
+								{inspectedItem.subtitle}
+							</span>
+						)}
+						<h2
+							id="inspect-modal-title"
+							className="inspect-modal-title"
+						>
+							{inspectedItem.title}
+						</h2>
+						<p className="inspect-modal-description">
+							{inspectedItem.description}
+						</p>
+						<button
+							type="button"
+							className="inspect-modal-close"
+							onClick={() => setInspectedItem(null)}
+						>
+							Close (Esc)
+						</button>
+					</div>
 				</div>
 			)}
 
 			{/* Center look-at reticle dot */}
-			{hasStarted && (
+			{hasStarted && inspectedItem === null && (
 				<div className="center-reticle" aria-hidden="true" />
 			)}
 

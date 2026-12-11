@@ -1,10 +1,63 @@
-import { useMemo } from "react";
-import type * as THREE from "three";
+import { useMemo, useRef, useState } from "react";
+import { useFrame } from "@react-three/fiber";
+import * as THREE from "three";
 import { RoomMesh } from "@/three/utils/RoomMesh.tsx";
 import type {
 	GLTFResult,
 	RoomSubComponentProps,
 } from "@/three/utils/roomTypes.ts";
+
+interface InteractiveDrawerProps {
+	node: THREE.Mesh;
+	material: THREE.Material;
+	label: string;
+}
+
+/**
+ * Stateful desk drawer demonstrating component-level `userData.interaction`
+ * override with smooth slide-open / slide-close animation.
+ */
+function InteractiveDrawer({ node, material, label }: InteractiveDrawerProps) {
+	const [isOpen, setIsOpen] = useState(false);
+	const meshRef = useRef<THREE.Mesh>(null);
+	const baseZ = node.position.z;
+
+	useFrame((_, delta) => {
+		const mesh = meshRef.current;
+		if (!mesh) return;
+		const targetZ = isOpen ? baseZ + 0.25 : baseZ;
+		mesh.position.z = THREE.MathUtils.lerp(
+			mesh.position.z,
+			targetZ,
+			Math.min(1, delta * 10)
+		);
+	});
+
+	return (
+		<mesh
+			ref={meshRef}
+			name={node.name}
+			geometry={node.geometry}
+			material={material}
+			position={[node.position.x, node.position.y, node.position.z]}
+			rotation={node.rotation}
+			scale={node.scale}
+			castShadow
+			receiveShadow
+			userData={{
+				interaction: {
+					id: `drawer-${node.name}-${isOpen ? "open" : "closed"}`,
+					label,
+					prompt: isOpen ? "Close" : "Open",
+					action: {
+						type: "custom",
+						onInteract: () => setIsOpen((prev) => !prev),
+					},
+				},
+			}}
+		/>
+	);
+}
 
 /**
  * Dynamically discovers LED strip meshes mounted on the main desk.
@@ -41,11 +94,10 @@ export function DeskStation({
 				castShadow
 				receiveShadow
 			>
-				<RoomMesh
+				<InteractiveDrawer
 					node={nodes.DeskDrawer001}
 					material={glowMaterials.standard}
-					castShadow
-					receiveShadow
+					label="Top Desk Drawer"
 				/>
 				<RoomMesh
 					node={nodes.DeskDrawer002}
@@ -53,11 +105,10 @@ export function DeskStation({
 					castShadow
 					receiveShadow
 				/>
-				<RoomMesh
+				<InteractiveDrawer
 					node={nodes.DeskDrawer003}
 					material={glowMaterials.standard}
-					castShadow
-					receiveShadow
+					label="Bottom Desk Drawer"
 				/>
 				{deskLEDs.map((led) => (
 					<RoomMesh

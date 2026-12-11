@@ -56,7 +56,7 @@
 }
 
 /* -------------------------------------------------------------
- * Top-Center Look-At HUD
+ * Top-Center Look-At HUD & Bottom-Center Interact HUD
  * ------------------------------------------------------------*/
 .look-at-hud {
 	position: fixed;
@@ -83,4 +83,115 @@
 	letter-spacing: 0.04em;
 	color: var(--text-main);
 	white-space: nowrap;
+}
+
+.interact-hud {
+	position: fixed;
+	bottom: 1.5rem;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 50;
+	pointer-events: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 18px;
+	background: var(--surface-glass);
+	border: 1px solid var(--border-subtle);
+	backdrop-filter: blur(14px);
+	-webkit-backdrop-filter: blur(14px);
+	border-radius: 9999px;
+	box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+}
+
+.interact-hud-prompt {
+	font-family: var(--font-sans);
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--text-secondary);
+	white-space: nowrap;
+}
+
+.look-at-keycap {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 20px;
+	height: 20px;
+	padding: 0 5px;
+	border-radius: 4px;
+	background: var(--accent-primary);
+	color: #ffffff;
+	font-family: var(--font-mono);
+	font-size: 11px;
+	font-weight: 700;
+	box-shadow: 0 0 8px var(--accent-glow);
+}
+
+/* -------------------------------------------------------------
+ * Inspectable Item Modal
+ * ------------------------------------------------------------*/
+.inspect-modal-backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: 120;
+	display: grid;
+	place-items: center;
+	padding: 1.5rem;
+	background: rgba(6, 11, 20, 0.55);
+	backdrop-filter: blur(6px);
+	-webkit-backdrop-filter: blur(6px);
+}
+
+.inspect-modal-card {
+	width: 100%;
+	max-width: 26rem;
+	padding: 1.5rem 1.75rem;
+	background: rgba(10, 22, 40, 0.88);
+	border: 1px solid var(--border-hover);
+	border-radius: 16px;
+	box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+	display: flex;
+	flex-direction: column;
+	gap: 0.65rem;
+}
+
+.inspect-modal-subtitle {
+	font-family: var(--font-mono);
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+	color: var(--text-muted);
+}
+
+.inspect-modal-title {
+	font-size: 1.25rem;
+	font-weight: 700;
+	color: var(--text-main);
+}
+
+.inspect-modal-description {
+	font-size: 0.92rem;
+	line-height: 1.55;
+	color: var(--text-secondary);
+	margin-bottom: 0.5rem;
+}
+
+.inspect-modal-close {
+	align-self: flex-end;
+	padding: 6px 14px;
+	border-radius: 9999px;
+	background: var(--surface-glass);
+	border: 1px solid var(--border-subtle);
+	color: var(--text-secondary);
+	font-size: 12px;
+	font-weight: 600;
+	transition: all 0.2s ease;
+}
+
+.inspect-modal-close:hover {
+	color: var(--text-main);
+	border-color: var(--border-hover);
+	background: var(--surface-glass-hover);
 }

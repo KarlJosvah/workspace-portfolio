@@ -1,9 +1,12 @@
 import * as THREE from "three";
 import type { ThreeElements } from "@react-three/fiber";
+import type { InteractableDefinition } from "@/constants/interactions.ts";
 
 export type RoomMeshProps = ThreeElements["mesh"] & {
 	node: THREE.Mesh;
 	material?: THREE.Material | THREE.Material[];
+	/** Optional component-level interaction metadata (overrides central registry) */
+	interaction?: InteractableDefinition;
 };
 
 /**
@@ -17,9 +20,15 @@ export function RoomMesh({
 	rotation,
 	scale,
 	name,
+	interaction,
+	userData,
 	children,
 	...rest
 }: RoomMeshProps) {
+	const mergedUserData = interaction
+		? { ...userData, interaction }
+		: userData;
+
 	return (
 		<mesh
 			name={name ?? node.name}
@@ -28,6 +37,7 @@ export function RoomMesh({
 			position={position ?? node.position}
 			rotation={rotation ?? node.rotation}
 			scale={scale ?? node.scale}
+			userData={mergedUserData}
 			{...rest}
 		>
 			{children}
