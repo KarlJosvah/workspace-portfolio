@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import Scene from "@/three/Scene.tsx";
 import Header from "@/sections/Header.tsx";
 import SideMenu from "@/sections/SideMenu.tsx";
@@ -16,6 +17,7 @@ interface InspectedItem {
 }
 
 export function WorkSpacePage() {
+	const { t } = useTranslation();
 	const [isSceneReady, setIsSceneReady] = useState(false);
 	const [hasStarted, setHasStarted] = useState(false);
 	const [lookAtTarget, setLookAtTarget] = useState<LookAtTarget | null>(null);
@@ -43,6 +45,10 @@ export function WorkSpacePage() {
 		setActiveSection(null);
 	}, []);
 
+	const handleCloseInspect = useCallback(() => {
+		setInspectedItem(null);
+	}, []);
+
 	// Global Escape listener: close inspect modal first, otherwise unfocus section
 	useEffect(() => {
 		if (!hasStarted) return;
@@ -50,9 +56,9 @@ export function WorkSpacePage() {
 		const handleKeyDown = (e: KeyboardEvent) => {
 			if (e.key === "Escape") {
 				if (inspectedItem !== null) {
-					setInspectedItem(null);
+					handleCloseInspect();
 				} else if (activeSection !== null) {
-					setActiveSection(null);
+					handleClose();
 				}
 			}
 		};
@@ -60,7 +66,13 @@ export function WorkSpacePage() {
 		return () => {
 			window.removeEventListener("keydown", handleKeyDown);
 		};
-	}, [hasStarted, inspectedItem, activeSection]);
+	}, [
+		hasStarted,
+		inspectedItem,
+		activeSection,
+		handleCloseInspect,
+		handleClose,
+	]);
 
 	// Global 'E' key listener to trigger interaction with the looked-at object
 	useEffect(() => {
@@ -164,7 +176,10 @@ export function WorkSpacePage() {
 					>
 						<kbd className="look-at-keycap">E</kbd>
 						<span className="interact-hud-prompt">
-							{lookAtTarget.interaction.prompt ?? "Interact"}
+							{t(
+								lookAtTarget.interaction.promptKey,
+								lookAtTarget.interaction.promptParams
+							)}
 						</span>
 					</div>
 				)}
@@ -173,7 +188,7 @@ export function WorkSpacePage() {
 			{inspectedItem && (
 				<div
 					className="inspect-modal-backdrop"
-					onClick={() => setInspectedItem(null)}
+					onClick={handleCloseInspect}
 					role="dialog"
 					aria-modal="true"
 					aria-labelledby="inspect-modal-title"
@@ -199,9 +214,9 @@ export function WorkSpacePage() {
 						<button
 							type="button"
 							className="inspect-modal-close"
-							onClick={() => setInspectedItem(null)}
+							onClick={handleCloseInspect}
 						>
-							Close (Esc)
+							{t("interactions.closeModal")}
 						</button>
 					</div>
 				</div>

@@ -307,24 +307,11 @@ export function SmoothCameraController({
 			canvas.style.cursor = "grabbing";
 		};
 
-		const handlePointerMove = (e: PointerEvent) => {
-			if (!enabledRef.current) return;
-			const isLocked = document.pointerLockElement === canvas;
-			if (!isLocked && !isDragging.current) return;
-
-			const deltaX = isLocked
-				? e.movementX
-				: e.clientX - lastPointer.current.x;
-			const deltaY = isLocked
-				? e.movementY
-				: e.clientY - lastPointer.current.y;
-
-			if (!isLocked) {
-				lastPointer.current = { x: e.clientX, y: e.clientY };
-			}
+		const applyLookDelta = (deltaX: number, deltaY: number) => {
+			if (deltaX === 0 && deltaY === 0) return;
 
 			// Cancel waypoint transition seamlessly if user looks around
-			if (isTransitioning.current && (deltaX !== 0 || deltaY !== 0)) {
+			if (isTransitioning.current) {
 				isTransitioning.current = false;
 				targetYaw.current = currentYaw.current;
 				targetPitch.current = currentPitch.current;
@@ -340,6 +327,25 @@ export function SmoothCameraController({
 				-maxPitch,
 				Math.min(maxPitch, targetPitch.current)
 			);
+		};
+
+		const handleLockedMouseMove = (e: MouseEvent) => {
+			if (!enabledRef.current) return;
+			if (document.pointerLockElement !== canvas) return;
+			applyLookDelta(e.movementX, e.movementY);
+		};
+
+		const handlePointerMove = (e: PointerEvent) => {
+			if (!enabledRef.current) return;
+			if (document.pointerLockElement === canvas || !isDragging.current) {
+				return;
+			}
+
+			const deltaX = e.clientX - lastPointer.current.x;
+			const deltaY = e.clientY - lastPointer.current.y;
+			lastPointer.current = { x: e.clientX, y: e.clientY };
+
+			applyLookDelta(deltaX, deltaY);
 		};
 
 		const handlePointerUp = () => {
@@ -358,6 +364,7 @@ export function SmoothCameraController({
 		canvas.style.cursor = "grab";
 		canvas.addEventListener("contextmenu", handleContextMenu);
 		canvas.addEventListener("pointerdown", handlePointerDown);
+		document.addEventListener("mousemove", handleLockedMouseMove);
 		window.addEventListener("pointermove", handlePointerMove);
 		window.addEventListener("pointerup", handlePointerUp);
 		window.addEventListener("pointercancel", handlePointerUp);
@@ -366,6 +373,7 @@ export function SmoothCameraController({
 		return () => {
 			canvas.removeEventListener("contextmenu", handleContextMenu);
 			canvas.removeEventListener("pointerdown", handlePointerDown);
+			document.removeEventListener("mousemove", handleLockedMouseMove);
 			window.removeEventListener("pointermove", handlePointerMove);
 			window.removeEventListener("pointerup", handlePointerUp);
 			window.removeEventListener("pointercancel", handlePointerUp);
