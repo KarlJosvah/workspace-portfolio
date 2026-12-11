@@ -154,5 +154,37 @@
 	"social": {
 		"title": "Rejoignez-nous",
 		"subtitle": "Rejoignez la communauté Vite"
+	},
+	"interactions": {
+		"defaultPrompt": "Interagir",
+		"closeModal": "Fermer (Échap)",
+		"drawer": {
+			"open": "Ouvrir le tiroir #{{number}}",
+			"close": "Fermer le tiroir #{{number}}"
+		},
+		"prompts": {
+			"monitorFeatured": "Voir l'écran Projets Phares",
+			"monitorRecommended": "Voir l'écran Projets Recommandés",
+			"monitorContact": "Voir l'écran Contact",
+			"laptopExperiences": "Voir l'ordinateur portable",
+			"pokemonCard": "Inspecter la carte Pokémon",
+			"katana": "Inspecter le Katana",
+			"wakizashi": "Inspecter le Wakizashi",
+			"tanto": "Inspecter le Tantō",
+			"rubik": "Inspecter le Rubik's Cube",
+			"snorlax": "Inspecter Ronflex",
+			"anbuMask": "Inspecter le masque ANBU",
+			"marionetteNotebook": "Inspecter le carnet Marionette",
+			"nfsmwPlate": "Inspecter la plaque NFSMW",
+			"craStage": "Inspecter la scène CRA",
+			"pacman": "Inspecter le plateau Pac-Man",
+			"chessSet": "Inspecter l'échiquier",
+			"gnosisCollection": "Inspecter la collection Gnosis",
+			"saoCrystals": "Inspecter les cristaux SAO",
+			"kantoBadges": "Inspecter les badges de Kanto",
+			"nintendoSwitch": "Inspecter la Nintendo Switch",
+			"ps5": "Inspecter la PlayStation 5",
+			"xboxX": "Inspecter la Xbox Series X"
+		}
 	}
 }

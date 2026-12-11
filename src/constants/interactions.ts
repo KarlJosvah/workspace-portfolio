@@ -13,10 +13,10 @@ export type InteractionAction =
 export interface InteractableDefinition {
 	/** Unique identifier for change-detection in LookAtDetector */
 	id: string;
-	/** Display name shown in the top-center HUD */
-	label: string;
-	/** Verb shown next to the [E] keycap (defaults to "Interact") */
-	prompt?: string;
+	/** i18n translation key for the enhanced [E] prompt (e.g. "Open Desk Drawer #1") */
+	promptKey: string;
+	/** Optional interpolation params for `promptKey` */
+	promptParams?: Record<string, string | number>;
 	action: InteractionAction;
 }
 
@@ -37,8 +37,7 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 		match: /^Monitor(Screen)?001$/i,
 		config: {
 			id: "monitor-featured",
-			label: "Featured Projects Monitor",
-			prompt: "View Terminal",
+			promptKey: "interactions.prompts.monitorFeatured",
 			action: { type: "section", section: MenuType.FeaturedProjects },
 		},
 	},
@@ -46,8 +45,7 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 		match: /^Monitor(Screen)?002$/i,
 		config: {
 			id: "monitor-recommended",
-			label: "Recommended Projects Monitor",
-			prompt: "View Terminal",
+			promptKey: "interactions.prompts.monitorRecommended",
 			action: { type: "section", section: MenuType.RecommendedProjects },
 		},
 	},
@@ -55,8 +53,7 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 		match: /^Monitor(Screen)?003$/i,
 		config: {
 			id: "monitor-contact",
-			label: "Contact Monitor",
-			prompt: "View Terminal",
+			promptKey: "interactions.prompts.monitorContact",
 			action: { type: "section", section: MenuType.Contact },
 		},
 	},
@@ -64,8 +61,7 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 		match: /^LapTop(Body|Lid|Screen)$/i,
 		config: {
 			id: "laptop-experiences",
-			label: "Workstation Laptop",
-			prompt: "View Experiences",
+			promptKey: "interactions.prompts.laptopExperiences",
 			action: {
 				type: "section",
 				section: MenuType.ProfessionalExperiences,
@@ -77,8 +73,7 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 	{
 		match: "PokemonCard",
 		config: {
-			label: "Pokémon Card",
-			prompt: "Inspect",
+			promptKey: "interactions.prompts.pokemonCard",
 			action: {
 				type: "inspect",
 				title: "Collector Pokémon Card",
@@ -91,8 +86,7 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 	{
 		match: /^Katana$/i,
 		config: {
-			label: "Katana",
-			prompt: "Inspect",
+			promptKey: "interactions.prompts.katana",
 			action: {
 				type: "inspect",
 				title: "Katana",
@@ -105,8 +99,7 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 	{
 		match: /^Wakizashi$/i,
 		config: {
-			label: "Wakizashi",
-			prompt: "Inspect",
+			promptKey: "interactions.prompts.wakizashi",
 			action: {
 				type: "inspect",
 				title: "Wakizashi",
@@ -119,8 +112,7 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 	{
 		match: /^Tantō$/i,
 		config: {
-			label: "Tantō",
-			prompt: "Inspect",
+			promptKey: "interactions.prompts.tanto",
 			action: {
 				type: "inspect",
 				title: "Tantō",
@@ -133,8 +125,7 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 	{
 		match: "Rubik",
 		config: {
-			label: "Rubik's Cube",
-			prompt: "Inspect",
+			promptKey: "interactions.prompts.rubik",
 			action: {
 				type: "inspect",
 				title: "3×3×3 Rubik's Cube",
@@ -147,8 +138,7 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 	{
 		match: "Snorlax",
 		config: {
-			label: "Snorlax",
-			prompt: "Inspect",
+			promptKey: "interactions.prompts.snorlax",
 			action: {
 				type: "inspect",
 				title: "Snorlax Figure",
@@ -161,8 +151,7 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 	{
 		match: "AnbuMask",
 		config: {
-			label: "Anbu Mask",
-			prompt: "Inspect",
+			promptKey: "interactions.prompts.anbuMask",
 			action: {
 				type: "inspect",
 				title: "ANBU Black Ops Mask",
@@ -175,8 +164,7 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 	{
 		match: "MarionetteNotebook",
 		config: {
-			label: "Marionette Notebook",
-			prompt: "Inspect",
+			promptKey: "interactions.prompts.marionetteNotebook",
 			action: {
 				type: "inspect",
 				title: "Marionette Notebook",
@@ -189,8 +177,7 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 	{
 		match: "NFSMWPlate",
 		config: {
-			label: "NFSMW License Plate",
-			prompt: "Inspect",
+			promptKey: "interactions.prompts.nfsmwPlate",
 			action: {
 				type: "inspect",
 				title: "Need for Speed: Most Wanted Plate",
@@ -203,8 +190,7 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 	{
 		match: "CRAStage",
 		config: {
-			label: "CRA Diorama Stage",
-			prompt: "Inspect",
+			promptKey: "interactions.prompts.craStage",
 			action: {
 				type: "inspect",
 				title: "CRA Robotics Arena",
@@ -215,10 +201,9 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 		},
 	},
 	{
-		match: /^Pacman/i,
+		match: "Pacman",
 		config: {
-			label: "Pac-Man Arcade",
-			prompt: "Inspect",
+			promptKey: "interactions.prompts.pacman",
 			action: {
 				type: "inspect",
 				title: "Pac-Man Tabletop Set",
@@ -232,8 +217,7 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 		match: /^Chess(Board|White|Black)/i,
 		config: {
 			id: "chess-set",
-			label: "Chess Set",
-			prompt: "Inspect",
+			promptKey: "interactions.prompts.chessSet",
 			action: {
 				type: "inspect",
 				title: "Strategy Chess Table",
@@ -247,8 +231,7 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 		match: /^Gnosis/i,
 		config: {
 			id: "gnosis-collection",
-			label: "Gnosis Collection",
-			prompt: "Inspect",
+			promptKey: "interactions.prompts.gnosisCollection",
 			action: {
 				type: "inspect",
 				title: "The Seven Gnosis",
@@ -262,8 +245,7 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 		match: /^SAO\.?Crystal/i,
 		config: {
 			id: "sao-crystals",
-			label: "SAO Crystals",
-			prompt: "Inspect",
+			promptKey: "interactions.prompts.saoCrystals",
 			action: {
 				type: "inspect",
 				title: "Aincrad Crystals",
@@ -277,8 +259,7 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 		match: /^Gym\.?Badges/i,
 		config: {
 			id: "kanto-badges",
-			label: "Kanto Gym Badges",
-			prompt: "Inspect",
+			promptKey: "interactions.prompts.kantoBadges",
 			action: {
 				type: "inspect",
 				title: "Kanto League Badges",
@@ -292,8 +273,7 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 		match: /^Switch(Tablet|Dock|Support|JoyCon)/i,
 		config: {
 			id: "nintendo-switch",
-			label: "Nintendo Switch",
-			prompt: "Inspect",
+			promptKey: "interactions.prompts.nintendoSwitch",
 			action: {
 				type: "inspect",
 				title: "Nintendo Switch Station",
@@ -306,8 +286,7 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 	{
 		match: "PS5",
 		config: {
-			label: "PlayStation 5",
-			prompt: "Inspect",
+			promptKey: "interactions.prompts.ps5",
 			action: {
 				type: "inspect",
 				title: "PlayStation 5",
@@ -320,8 +299,7 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 	{
 		match: "XboxX",
 		config: {
-			label: "Xbox Series X",
-			prompt: "Inspect",
+			promptKey: "interactions.prompts.xboxX",
 			action: {
 				type: "inspect",
 				title: "Xbox Series X",

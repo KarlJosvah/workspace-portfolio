@@ -154,5 +154,37 @@
 	"social": {
 		"title": "Connect with us",
 		"subtitle": "Join the Vite community"
+	},
+	"interactions": {
+		"defaultPrompt": "Interact",
+		"closeModal": "Close (Esc)",
+		"drawer": {
+			"open": "Open Desk Drawer #{{number}}",
+			"close": "Close Desk Drawer #{{number}}"
+		},
+		"prompts": {
+			"monitorFeatured": "View Featured Projects Monitor",
+			"monitorRecommended": "View Recommended Projects Monitor",
+			"monitorContact": "View Contact Monitor",
+			"laptopExperiences": "View Workstation Laptop",
+			"pokemonCard": "Inspect Pokémon Card",
+			"katana": "Inspect Katana",
+			"wakizashi": "Inspect Wakizashi",
+			"tanto": "Inspect Tantō",
+			"rubik": "Inspect Rubik's Cube",
+			"snorlax": "Inspect Snorlax",
+			"anbuMask": "Inspect Anbu Mask",
+			"marionetteNotebook": "Inspect Marionette Notebook",
+			"nfsmwPlate": "Inspect NFSMW License Plate",
+			"craStage": "Inspect CRA Diorama Stage",
+			"pacman": "Inspect Pac-Man Arcade",
+			"chessSet": "Inspect Chess Set",
+			"gnosisCollection": "Inspect Gnosis Collection",
+			"saoCrystals": "Inspect SAO Crystals",
+			"kantoBadges": "Inspect Kanto Gym Badges",
+			"nintendoSwitch": "Inspect Nintendo Switch",
+			"ps5": "Inspect PlayStation 5",
+			"xboxX": "Inspect Xbox Series X"
+		}
 	}
 }

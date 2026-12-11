@@ -154,5 +154,37 @@
 	"social": {
 		"title": "コミュニティに参加",
 		"subtitle": "Vite コミュニティに参加する"
+	},
+	"interactions": {
+		"defaultPrompt": "操作する",
+		"closeModal": "閉じる (Esc)",
+		"drawer": {
+			"open": "引き出し #{{number}} を開く",
+			"close": "引き出し #{{number}} を閉じる"
+		},
+		"prompts": {
+			"monitorFeatured": "注目プロジェクトモニターを見る",
+			"monitorRecommended": "おすすめプロジェクトモニターを見る",
+			"monitorContact": "連絡先モニターを見る",
+			"laptopExperiences": "ノートPCを見る",
+			"pokemonCard": "ポケモンカードを調べる",
+			"katana": "刀を調べる",
+			"wakizashi": "脇差を調べる",
+			"tanto": "短刀を調べる",
+			"rubik": "ルービックキューブを調べる",
+			"snorlax": "カビゴンを調べる",
+			"anbuMask": "暗部の面を調べる",
+			"marionetteNotebook": "マリオネットノートを調べる",
+			"nfsmwPlate": "NFSMW ナンバープレートを調べる",
+			"craStage": "CRA ジオラマステージを調べる",
+			"pacman": "パックマンを調べる",
+			"chessSet": "チェスセットを調べる",
+			"gnosisCollection": "神の心を調べる",
+			"saoCrystals": "SAO クリスタルを調べる",
+			"kantoBadges": "カントーのジムバッジを調べる",
+			"nintendoSwitch": "Nintendo Switch を調べる",
+			"ps5": "PlayStation 5 を調べる",
+			"xboxX": "Xbox Series X を調べる"
+		}
 	}
 }

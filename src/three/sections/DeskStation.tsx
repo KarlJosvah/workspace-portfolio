@@ -10,7 +10,7 @@ import type {
 interface InteractiveDrawerProps {
 	node: THREE.Mesh;
 	material: THREE.Material;
-	label: string;
+	drawerNumber: number;
 	/** Slide distance in meters when opened (default 0.25) */
 	slideDistance?: number;
 }
@@ -23,7 +23,7 @@ interface InteractiveDrawerProps {
 function InteractiveDrawer({
 	node,
 	material,
-	label,
+	drawerNumber,
 	slideDistance = 0.25,
 }: InteractiveDrawerProps) {
 	const [isOpen, setIsOpen] = useState(false);
@@ -73,8 +73,10 @@ function InteractiveDrawer({
 			userData={{
 				interaction: {
 					id: `drawer-${node.name}-${isOpen ? "open" : "closed"}`,
-					label,
-					prompt: isOpen ? "Close" : "Open",
+					promptKey: isOpen
+						? "interactions.drawer.close"
+						: "interactions.drawer.open",
+					promptParams: { number: drawerNumber },
 					action: {
 						type: "custom",
 						onInteract: () => setIsOpen((prev) => !prev),
@@ -171,7 +173,7 @@ export function DeskStation({
 						key={drawer.name}
 						node={drawer}
 						material={glowMaterials.standard}
-						label={`Desk Drawer #${index + 1}`}
+						drawerNumber={index + 1}
 					/>
 				))}
 				{deskLEDs.map((led) => (

@@ -108,7 +108,7 @@ export function LookAtDetector({
 			if (!IGNORED_NAMES.has(name)) {
 				const interaction = resolveInteractable(obj);
 				nextTarget = {
-					label: interaction?.label ?? formatItemName(name),
+					label: formatItemName(name),
 					interaction,
 				};
 			}
@@ -116,7 +116,7 @@ export function LookAtDetector({
 		}
 
 		const nextKey = nextTarget
-			? `${nextTarget.interaction?.id ?? "none"}:${nextTarget.label}:${nextTarget.interaction?.prompt ?? ""}`
+			? `${nextTarget.interaction?.id ?? "none"}:${nextTarget.label}:${nextTarget.interaction?.promptKey ?? ""}`
 			: null;
 
 		if (nextKey !== lastKeyRef.current) {

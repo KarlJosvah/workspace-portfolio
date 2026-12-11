@@ -154,5 +154,37 @@
 	"social": {
 		"title": "Mifandraisa aminay",
 		"subtitle": "Midira ao amin'ny vondrom-piarahamonina Vite"
+	},
+	"interactions": {
+		"defaultPrompt": "Hifandray",
+		"closeModal": "Hidio (Esc)",
+		"drawer": {
+			"open": "Sokafy ny vatasarihana #{{number}}",
+			"close": "Akatony ny vatasarihana #{{number}}"
+		},
+		"prompts": {
+			"monitorFeatured": "Hijery ny efijery Tetikasa Nisongadina",
+			"monitorRecommended": "Hijery ny efijery Tetikasa Atolotra",
+			"monitorContact": "Hijery ny efijery Fifandraisana",
+			"laptopExperiences": "Hijery ny solosaina finday",
+			"pokemonCard": "Hizaha ny karatra Pokémon",
+			"katana": "Hizaha ny Katana",
+			"wakizashi": "Hizaha ny Wakizashi",
+			"tanto": "Hizaha ny Tantō",
+			"rubik": "Hizaha ny Rubik's Cube",
+			"snorlax": "Hizaha an'i Snorlax",
+			"anbuMask": "Hizaha ny saron-tava Anbu",
+			"marionetteNotebook": "Hizaha ny kahie Marionette",
+			"nfsmwPlate": "Hizaha ny takelaka NFSMW",
+			"craStage": "Hizaha ny sehatra CRA",
+			"pacman": "Hizaha ny Pac-Man",
+			"chessSet": "Hizaha ny echec",
+			"gnosisCollection": "Hizaha ny Gnosis",
+			"saoCrystals": "Hizaha ny kristaly SAO",
+			"kantoBadges": "Hizaha ny mari-boninahitra Kanto",
+			"nintendoSwitch": "Hizaha ny Nintendo Switch",
+			"ps5": "Hizaha ny PlayStation 5",
+			"xboxX": "Hizaha ny Xbox Series X"
+		}
 	}
 }
