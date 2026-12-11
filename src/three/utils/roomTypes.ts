@@ -18,9 +18,6 @@ export type GLTFResult = GLTF & {
 		AC: THREE.Mesh;
 		Molecules: THREE.Mesh;
 		Desk: THREE.Mesh;
-		DeskDrawer001: THREE.Mesh;
-		DeskDrawer002: THREE.Mesh;
-		DeskDrawer003: THREE.Mesh;
 		Chair: THREE.Mesh;
 		Speaker002: THREE.Mesh;
 		Speaker001: THREE.Mesh;

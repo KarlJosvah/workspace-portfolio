@@ -11,26 +11,52 @@ interface InteractiveDrawerProps {
 	node: THREE.Mesh;
 	material: THREE.Material;
 	label: string;
+	/** Slide distance in meters when opened (default 0.25) */
+	slideDistance?: number;
 }
 
 /**
  * Stateful desk drawer demonstrating component-level `userData.interaction`
- * override with smooth slide-open / slide-close animation.
+ * override with smooth 2D-plane slide-open / slide-close animation toward
+ * its `Desk.Drawer.Target.xxx` child marker.
  */
-function InteractiveDrawer({ node, material, label }: InteractiveDrawerProps) {
+function InteractiveDrawer({
+	node,
+	material,
+	label,
+	slideDistance = 0.25,
+}: InteractiveDrawerProps) {
 	const [isOpen, setIsOpen] = useState(false);
 	const meshRef = useRef<THREE.Mesh>(null);
-	const baseZ = node.position.z;
+	const basePos = useMemo(() => node.position.clone(), [node]);
+
+	// Compute 2D XZ forward direction from drawer's Target child (ignoring Y altitude)
+	const slideOffset = useMemo(() => {
+		const targetNode = node.children.find((c) => /target/i.test(c.name));
+		const dir = new THREE.Vector3(0, 0, 1);
+
+		if (targetNode) {
+			dir.copy(targetNode.position).applyQuaternion(node.quaternion);
+			dir.y = 0;
+			if (dir.lengthSq() > 1e-6) {
+				dir.normalize();
+			} else {
+				dir.set(0, 0, 1);
+			}
+		}
+
+		return dir.multiplyScalar(slideDistance);
+	}, [node, slideDistance]);
 
 	useFrame((_, delta) => {
 		const mesh = meshRef.current;
 		if (!mesh) return;
-		const targetZ = isOpen ? baseZ + 0.25 : baseZ;
-		mesh.position.z = THREE.MathUtils.lerp(
-			mesh.position.z,
-			targetZ,
-			Math.min(1, delta * 10)
-		);
+		const factor = isOpen ? 1 : 0;
+		const targetX = basePos.x + slideOffset.x * factor;
+		const targetZ = basePos.z + slideOffset.z * factor;
+		const alpha = Math.min(1, delta * 10);
+		mesh.position.x = THREE.MathUtils.lerp(mesh.position.x, targetX, alpha);
+		mesh.position.z = THREE.MathUtils.lerp(mesh.position.z, targetZ, alpha);
 	});
 
 	return (
@@ -39,7 +65,7 @@ function InteractiveDrawer({ node, material, label }: InteractiveDrawerProps) {
 			name={node.name}
 			geometry={node.geometry}
 			material={material}
-			position={[node.position.x, node.position.y, node.position.z]}
+			position={[basePos.x, basePos.y, basePos.z]}
 			rotation={node.rotation}
 			scale={node.scale}
 			castShadow
@@ -76,6 +102,41 @@ function getDeskLEDs(nodes: GLTFResult["nodes"]): THREE.Mesh[] {
 	);
 }
 
+/**
+ * Dynamically discovers static Desk.Support.* meshes under the Desk.
+ */
+function getDeskSupports(nodes: GLTFResult["nodes"]): THREE.Mesh[] {
+	const desk = nodes.Desk;
+	const children = (desk?.children ?? []) as THREE.Mesh[];
+	return (
+		children.length > 0
+			? children.filter((c) => /^Desk\.?Support/i.test(c.name))
+			: (Object.values(nodes) as THREE.Mesh[]).filter((n) =>
+					/^Desk\.?Support/i.test(n.name)
+				)
+	).sort((a, b) =>
+		a.name.localeCompare(b.name, undefined, { numeric: true })
+	);
+}
+
+/**
+ * Dynamically discovers Desk.Drawer.xxx meshes (excluding Desk.Drawer.Target.xxx).
+ */
+function getDeskDrawers(nodes: GLTFResult["nodes"]): THREE.Mesh[] {
+	const desk = nodes.Desk;
+	const children = (desk?.children ?? []) as THREE.Mesh[];
+	const pattern = /^Desk\.?Drawer\.?\d+$/i;
+	return (
+		children.length > 0
+			? children.filter((c) => pattern.test(c.name))
+			: (Object.values(nodes) as THREE.Mesh[]).filter((n) =>
+					pattern.test(n.name)
+				)
+	).sort((a, b) =>
+		a.name.localeCompare(b.name, undefined, { numeric: true })
+	);
+}
+
 /* -------------------------------------------------------------
  * 2. Desk & Seating (Main Desk, Drawer with Edge LEDs, Mat, Chair, Props)
  * ------------------------------------------------------------*/
@@ -85,6 +146,8 @@ export function DeskStation({
 	materials,
 }: RoomSubComponentProps) {
 	const deskLEDs = useMemo(() => getDeskLEDs(nodes), [nodes]);
+	const deskSupports = useMemo(() => getDeskSupports(nodes), [nodes]);
+	const deskDrawers = useMemo(() => getDeskDrawers(nodes), [nodes]);
 
 	return (
 		<group name="DeskStation">
@@ -94,22 +157,23 @@ export function DeskStation({
 				castShadow
 				receiveShadow
 			>
-				<InteractiveDrawer
-					node={nodes.DeskDrawer001}
-					material={glowMaterials.standard}
-					label="Top Desk Drawer"
-				/>
-				<RoomMesh
-					node={nodes.DeskDrawer002}
-					material={glowMaterials.standard}
-					castShadow
-					receiveShadow
-				/>
-				<InteractiveDrawer
-					node={nodes.DeskDrawer003}
-					material={glowMaterials.standard}
-					label="Bottom Desk Drawer"
-				/>
+				{deskSupports.map((support) => (
+					<RoomMesh
+						key={support.name}
+						node={support}
+						material={glowMaterials.standard}
+						castShadow
+						receiveShadow
+					/>
+				))}
+				{deskDrawers.map((drawer, index) => (
+					<InteractiveDrawer
+						key={drawer.name}
+						node={drawer}
+						material={glowMaterials.standard}
+						label={`Desk Drawer #${index + 1}`}
+					/>
+				))}
 				{deskLEDs.map((led) => (
 					<RoomMesh
 						key={led.name}
