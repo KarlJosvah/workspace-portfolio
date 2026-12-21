@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { Stats } from "@react-three/drei";
 import { Bloom, EffectComposer } from "@react-three/postprocessing";
@@ -41,6 +41,14 @@ export function Scene({
 	const [internalShowStats, setInternalShowStats] = useState(false);
 	const showStats = controlledShowStats ?? internalShowStats;
 	const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
+	// Hold R3F's render loop until the preloader has warmed the scene in small
+	// slices; otherwise its first frame compiles/uploads everything in one long task.
+	const [frameloop, setFrameloop] = useState<"never" | "always">("never");
+
+	const handleReady = useCallback(() => {
+		setFrameloop("always");
+		onReady?.();
+	}, [onReady]);
 
 	// Toggle light helpers visibility with `L` and FPS performance stats with `F` or `P`
 	useEffect(() => {
@@ -91,6 +99,7 @@ export function Scene({
 	return (
 		<Canvas
 			shadows
+			frameloop={frameloop}
 			onCreated={({ gl }) => {
 				rendererRef.current = gl;
 			}}
@@ -111,7 +120,7 @@ export function Scene({
 					activeSection={activeSection}
 					onExitSection={onExitSection}
 				/>
-				<ScenePreloader onReady={onReady} />
+				<ScenePreloader onReady={handleReady} />
 				<LookAtDetector
 					enabled={controlsEnabled}
 					maxDistance={2.5}

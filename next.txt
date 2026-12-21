@@ -1,0 +1,8 @@
+Looking at HUD should still be mesh name and not interaction label
+After Inspect, keep mouse captured if it was before
+Move "E inspect" into the scene + hollow effect
+Toggle Keybind
+Crouch
+Zoom
+Fix Drawer
+Hold Shift smooth camera control

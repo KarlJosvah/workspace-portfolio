@@ -29,10 +29,19 @@ const TEXTURE_KEYS = [
 	"thicknessMap",
 ] as const;
 
+/** Max main-thread time spent per frame before yielding back to the browser */
+const FRAME_BUDGET_MS = 6;
+/** Meshes rendered per warm-up draw; smaller = shorter tasks, more overhead */
+const MESHES_PER_CHUNK = 6;
+
 /**
- * Warms up all WebGL textures and shader programs across the entire scene graph
- * (including objects outside the initial camera frustum) so turning the camera
- * never triggers mid-session shader-compilation or texture-upload stutters.
+ * Warms up all WebGL textures, geometry buffers and shader programs across the
+ * entire scene graph (including objects outside the initial camera frustum) so
+ * turning the camera never triggers mid-session stutters.
+ *
+ * All work is time-sliced into small tasks (~FRAME_BUDGET_MS) and spread over
+ * frames, so the main thread keeps getting breathing room instead of one long
+ * blocking task.
  */
 export function ScenePreloader({ onReady }: ScenePreloaderProps) {
 	const { gl, scene, camera } = useThree();
@@ -52,10 +61,13 @@ export function ScenePreloader({ onReady }: ScenePreloaderProps) {
 			});
 
 		const warmUp = async () => {
+			const meshes: THREE.Mesh[] = [];
 			const prevFrustumCulled = new Map<THREE.Mesh, boolean>();
+			const prevVisible = new Map<THREE.Mesh, boolean>();
 
 			try {
-				// 1. Collect all unique textures and temporarily disable frustum culling
+				// 1. Collect meshes and unique textures; disable frustum culling
+				//    so off-screen objects are uploaded too
 				const seenTextures = new Set<THREE.Texture>();
 				const texturesToUpload: THREE.Texture[] = [];
 
@@ -63,7 +75,9 @@ export function ScenePreloader({ onReady }: ScenePreloaderProps) {
 					const mesh = obj as THREE.Mesh;
 					if (!mesh.isMesh) return;
 					prevFrustumCulled.set(mesh, mesh.frustumCulled);
+					prevVisible.set(mesh, mesh.visible);
 					mesh.frustumCulled = false;
+					if (mesh.visible) meshes.push(mesh);
 
 					if (!mesh.material) return;
 					const mats = Array.isArray(mesh.material)
@@ -85,16 +99,20 @@ export function ScenePreloader({ onReady }: ScenePreloaderProps) {
 					}
 				});
 
-				// 2. Upload textures 1 per frame so the loading animation keeps ticking
+				// 2. Upload textures within a per-frame time budget
+				let sliceStart = performance.now();
 				for (const tex of texturesToUpload) {
 					if (cancelled) return;
 					gl.initTexture(tex);
-					await nextFrame();
+					if (performance.now() - sliceStart > FRAME_BUDGET_MS) {
+						await nextFrame();
+						sliceStart = performance.now();
+					}
 				}
 
 				if (cancelled) return;
 
-				// 3. Compile all shaders across the entire scene graph
+				// 3. Compile shaders (non-blocking when KHR_parallel_shader_compile exists)
 				if (typeof gl.compileAsync === "function") {
 					await gl.compileAsync(scene, camera);
 				} else {
@@ -105,27 +123,31 @@ export function ScenePreloader({ onReady }: ScenePreloaderProps) {
 				await nextFrame();
 				if (cancelled) return;
 
-				// 4. Time-sliced forward & rear render warmup (VBO/VAO uploads,
-				//    shadow maps, and fragment shader texture sampling)
-				const prevQuat = camera.quaternion.clone();
-				try {
-					gl.render(scene, camera);
-					if (cancelled) return;
-					await nextFrame();
-					if (cancelled) return;
+				// 4. Upload geometry buffers / shadow maps by rendering the scene
+				//    a few meshes at a time instead of in one huge draw
+				for (const mesh of meshes) mesh.visible = false;
 
-					camera.rotateY(Math.PI);
-					camera.updateMatrixWorld(true);
+				sliceStart = performance.now();
+				for (let i = 0; i < meshes.length; i += MESHES_PER_CHUNK) {
+					if (cancelled) return;
+					const chunk = meshes.slice(i, i + MESHES_PER_CHUNK);
+					for (const mesh of chunk) mesh.visible = true;
 					gl.render(scene, camera);
-				} finally {
-					camera.quaternion.copy(prevQuat);
-					camera.updateMatrixWorld(true);
+					for (const mesh of chunk) mesh.visible = false;
+
+					if (performance.now() - sliceStart > FRAME_BUDGET_MS) {
+						await nextFrame();
+						sliceStart = performance.now();
+					}
 				}
 			} catch (err) {
 				console.warn("ScenePreloader warmup warning:", err);
 			} finally {
 				for (const [mesh, original] of prevFrustumCulled) {
 					mesh.frustumCulled = original;
+				}
+				for (const [mesh, original] of prevVisible) {
+					mesh.visible = original;
 				}
 			}
 
