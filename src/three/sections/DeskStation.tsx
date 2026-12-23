@@ -16,6 +16,79 @@ interface InteractiveDrawerProps {
 }
 
 /**
+ * Resolves the material for a child mesh inside a drawer:
+ * uses the scene's standard glow material for shared `Imphezia` meshes,
+ * or falls back to the node's own GLB material for custom-textured props.
+ */
+function resolveDrawerChildMaterial(
+	child: THREE.Object3D,
+	defaultMaterial: THREE.Material
+): THREE.Material | undefined {
+	const mesh = child as THREE.Mesh;
+	if (!mesh.isMesh || !mesh.material) return defaultMaterial;
+	if (Array.isArray(mesh.material)) return undefined;
+	return mesh.material.name === "Imphezia" ? defaultMaterial : undefined;
+}
+
+/**
+ * Recursively renders non-target children of a drawer so they move
+ * alongside the drawer when it opens or closes.
+ */
+function DrawerChildren({
+	parent,
+	defaultMaterial,
+}: {
+	parent: THREE.Object3D;
+	defaultMaterial: THREE.Material;
+}) {
+	const children = useMemo(
+		() => parent.children.filter((c) => !/target/i.test(c.name)),
+		[parent]
+	);
+
+	return (
+		<>
+			{children.map((child) => {
+				if ((child as THREE.Mesh).isMesh) {
+					return (
+						<RoomMesh
+							key={child.uuid}
+							node={child as THREE.Mesh}
+							material={resolveDrawerChildMaterial(
+								child,
+								defaultMaterial
+							)}
+							castShadow
+							receiveShadow
+						>
+							<DrawerChildren
+								parent={child}
+								defaultMaterial={defaultMaterial}
+							/>
+						</RoomMesh>
+					);
+				}
+
+				return (
+					<group
+						key={child.uuid}
+						name={child.name}
+						position={child.position}
+						rotation={child.rotation}
+						scale={child.scale}
+					>
+						<DrawerChildren
+							parent={child}
+							defaultMaterial={defaultMaterial}
+						/>
+					</group>
+				);
+			})}
+		</>
+	);
+}
+
+/**
  * Stateful desk drawer demonstrating component-level `userData.interaction`
  * override with smooth 2D-plane slide-open / slide-close animation toward
  * its `Desk.Drawer.Target.xxx` child marker.
@@ -83,7 +156,9 @@ function InteractiveDrawer({
 					},
 				},
 			}}
-		/>
+		>
+			<DrawerChildren parent={node} defaultMaterial={material} />
+		</mesh>
 	);
 }
 
