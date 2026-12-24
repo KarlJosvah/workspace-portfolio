@@ -11,8 +11,10 @@ interface InteractiveDrawerProps {
 	node: THREE.Mesh;
 	material: THREE.Material;
 	drawerNumber: number;
-	/** Slide distance in meters when opened (default 0.25) */
+	/** Optional explicit slide distance in meters (defaults to mesh length along forward direction) */
 	slideDistance?: number;
+	/** Ratio of the computed slide distance to open (default 0.9 = 90%) */
+	slideRatio?: number;
 }
 
 /**
@@ -97,13 +99,15 @@ function InteractiveDrawer({
 	node,
 	material,
 	drawerNumber,
-	slideDistance = 0.25,
+	slideDistance,
+	slideRatio = 0.9,
 }: InteractiveDrawerProps) {
 	const [isOpen, setIsOpen] = useState(false);
 	const meshRef = useRef<THREE.Mesh>(null);
 	const basePos = useMemo(() => node.position.clone(), [node]);
 
 	// Compute 2D XZ forward direction from drawer's Target child (ignoring Y altitude)
+	// and measure the drawer mesh's actual length along that direction.
 	const slideOffset = useMemo(() => {
 		const targetNode = node.children.find((c) => /target/i.test(c.name));
 		const dir = new THREE.Vector3(0, 0, 1);
@@ -118,8 +122,37 @@ function InteractiveDrawer({
 			}
 		}
 
-		return dir.multiplyScalar(slideDistance);
-	}, [node, slideDistance]);
+		let distance = slideDistance;
+		if (distance === undefined) {
+			if (!node.geometry.boundingBox) {
+				node.geometry.computeBoundingBox();
+			}
+			const box = node.geometry.boundingBox;
+			if (box) {
+				const size = new THREE.Vector3()
+					.subVectors(box.max, box.min)
+					.multiply(
+						new THREE.Vector3(
+							Math.abs(node.scale.x),
+							Math.abs(node.scale.y),
+							Math.abs(node.scale.z)
+						)
+					);
+				const localDir = dir
+					.clone()
+					.applyQuaternion(node.quaternion.clone().invert())
+					.normalize();
+				distance =
+					Math.abs(localDir.x) * size.x +
+					Math.abs(localDir.y) * size.y +
+					Math.abs(localDir.z) * size.z;
+			} else {
+				distance = 0.25;
+			}
+		}
+
+		return dir.multiplyScalar(distance * slideRatio);
+	}, [node, slideDistance, slideRatio]);
 
 	useFrame((_, delta) => {
 		const mesh = meshRef.current;
