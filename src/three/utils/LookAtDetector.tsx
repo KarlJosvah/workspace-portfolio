@@ -5,6 +5,7 @@ import {
 	findRegistryInteraction,
 	type InteractableDefinition,
 } from "@/constants/interactions.ts";
+import { setPointedObject } from "@/three/utils/pointedObjectStore.ts";
 
 export interface LookAtTarget {
 	label: string;
@@ -78,9 +79,12 @@ export function LookAtDetector({
 	}, [onTargetChange]);
 
 	useEffect(() => {
-		if (!enabled && lastKeyRef.current !== null) {
-			lastKeyRef.current = null;
-			onTargetChangeRef.current?.(null);
+		if (!enabled) {
+			setPointedObject(null);
+			if (lastKeyRef.current !== null) {
+				lastKeyRef.current = null;
+				onTargetChangeRef.current?.(null);
+			}
 		}
 	}, [enabled]);
 
@@ -99,6 +103,7 @@ export function LookAtDetector({
 		_raycaster.intersectObjects(scene.children, true, _hits);
 
 		let nextTarget: LookAtTarget | null = null;
+		let pointedObject: THREE.Object3D | null = null;
 		for (const hit of _hits) {
 			const obj = hit.object;
 			if (!obj.visible || !(obj as THREE.Mesh).isMesh) continue;
@@ -106,6 +111,7 @@ export function LookAtDetector({
 			if (!name) continue;
 			// Closest solid hit blocks anything behind it; ignore room shell surfaces
 			if (!IGNORED_NAMES.has(name)) {
+				pointedObject = obj;
 				const interaction = resolveInteractable(obj);
 				nextTarget = {
 					label: formatItemName(name),
@@ -114,6 +120,8 @@ export function LookAtDetector({
 			}
 			break;
 		}
+
+		setPointedObject(pointedObject);
 
 		const nextKey = nextTarget
 			? `${nextTarget.interaction?.id ?? "none"}:${nextTarget.label}:${nextTarget.interaction?.promptKey ?? ""}`

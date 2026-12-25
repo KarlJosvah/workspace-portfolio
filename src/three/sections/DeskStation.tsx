@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { RoomMesh } from "@/three/utils/RoomMesh.tsx";
+import { getPointedObject } from "@/three/utils/pointedObjectStore.ts";
 import type {
 	GLTFResult,
 	RoomSubComponentProps,
@@ -15,6 +16,8 @@ interface InteractiveDrawerProps {
 	slideDistance?: number;
 	/** Ratio of the computed slide distance to open (default 0.9 = 90%) */
 	slideRatio?: number;
+	/** Seconds after looking away before an open drawer auto-closes (default 4) */
+	autoCloseDelay?: number;
 }
 
 /**
@@ -90,6 +93,19 @@ function DrawerChildren({
 	);
 }
 
+function isDescendantOrSelf(
+	obj: THREE.Object3D | null | undefined,
+	ancestor: THREE.Object3D | null
+): boolean {
+	if (!obj || !ancestor) return false;
+	let curr: THREE.Object3D | null = obj;
+	while (curr) {
+		if (curr === ancestor) return true;
+		curr = curr.parent;
+	}
+	return false;
+}
+
 /**
  * Stateful desk drawer demonstrating component-level `userData.interaction`
  * override with smooth 2D-plane slide-open / slide-close animation toward
@@ -101,9 +117,11 @@ function InteractiveDrawer({
 	drawerNumber,
 	slideDistance,
 	slideRatio = 0.9,
+	autoCloseDelay = 4,
 }: InteractiveDrawerProps) {
 	const [isOpen, setIsOpen] = useState(false);
 	const meshRef = useRef<THREE.Mesh>(null);
+	const unpointedElapsedRef = useRef(0);
 	const basePos = useMemo(() => node.position.clone(), [node]);
 
 	// Compute 2D XZ forward direction from drawer's Target child (ignoring Y altitude)
@@ -157,6 +175,21 @@ function InteractiveDrawer({
 	useFrame((_, delta) => {
 		const mesh = meshRef.current;
 		if (!mesh) return;
+
+		if (isOpen) {
+			if (isDescendantOrSelf(getPointedObject(), mesh)) {
+				unpointedElapsedRef.current = 0;
+			} else {
+				unpointedElapsedRef.current += delta;
+				if (unpointedElapsedRef.current >= autoCloseDelay) {
+					unpointedElapsedRef.current = 0;
+					setIsOpen(false);
+				}
+			}
+		} else {
+			unpointedElapsedRef.current = 0;
+		}
+
 		const factor = isOpen ? 1 : 0;
 		const targetX = basePos.x + slideOffset.x * factor;
 		const targetZ = basePos.z + slideOffset.z * factor;
