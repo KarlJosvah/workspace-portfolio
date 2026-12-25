@@ -169,6 +169,11 @@ export function SmoothCameraController({
 			CAMERA_WAYPOINTS[activeSection];
 		if (!waypoint) return;
 
+		// Sitting down ends any walk in progress. Otherwise a still-held key or
+		// leftover velocity resumes after the glide and stands the player back up.
+		activeKeys.current.clear();
+		velocity.current.set(0, 0, 0);
+
 		_startPos.copy(camera.position);
 		_targetPos.set(...waypoint.position);
 
