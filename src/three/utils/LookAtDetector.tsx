@@ -6,6 +6,7 @@ import {
 	type InteractableDefinition,
 } from "@/constants/interactions.ts";
 import { setPointedObject } from "@/three/utils/pointedObjectStore.ts";
+import { setHighlighted } from "@/three/utils/highlightStore.ts";
 
 export interface LookAtTarget {
 	label: string;
@@ -47,17 +48,16 @@ function formatItemName(rawName: string): string {
  */
 function resolveInteractable(
 	obj: THREE.Object3D | null
-): InteractableDefinition | null {
+): { definition: InteractableDefinition; root: THREE.Object3D } | null {
 	let curr: THREE.Object3D | null = obj;
 	while (curr) {
 		const override = curr.userData?.interaction as
-			| InteractableDefinition
-			| undefined;
-		if (override) return override;
+			InteractableDefinition | undefined;
+		if (override) return { definition: override, root: curr };
 
 		if (curr.name) {
 			const registered = findRegistryInteraction(curr.name);
-			if (registered) return registered;
+			if (registered) return { definition: registered, root: curr };
 		}
 		curr = curr.parent;
 	}
@@ -81,6 +81,7 @@ export function LookAtDetector({
 	useEffect(() => {
 		if (!enabled) {
 			setPointedObject(null);
+			setHighlighted(null);
 			if (lastKeyRef.current !== null) {
 				lastKeyRef.current = null;
 				onTargetChangeRef.current?.(null);
@@ -104,6 +105,7 @@ export function LookAtDetector({
 
 		let nextTarget: LookAtTarget | null = null;
 		let pointedObject: THREE.Object3D | null = null;
+		let highlighted: THREE.Object3D | null = null;
 		for (const hit of _hits) {
 			const obj = hit.object;
 			if (!obj.visible || !(obj as THREE.Mesh).isMesh) continue;
@@ -112,16 +114,18 @@ export function LookAtDetector({
 			// Closest solid hit blocks anything behind it; ignore room shell surfaces
 			if (!IGNORED_NAMES.has(name)) {
 				pointedObject = obj;
-				const interaction = resolveInteractable(obj);
+				const found = resolveInteractable(obj);
+				highlighted = found?.root ?? null;
 				nextTarget = {
 					label: formatItemName(name),
-					interaction,
+					interaction: found?.definition ?? null,
 				};
 			}
 			break;
 		}
 
 		setPointedObject(pointedObject);
+		setHighlighted(highlighted);
 
 		const nextKey = nextTarget
 			? `${nextTarget.interaction?.id ?? "none"}:${nextTarget.label}:${nextTarget.interaction?.promptKey ?? ""}`

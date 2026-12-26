@@ -11,6 +11,7 @@ import {
 	type LookAtTarget,
 } from "@/three/utils/LookAtDetector.tsx";
 import Room from "@/three/Room.tsx";
+import { TargetOutline } from "@/three/components/TargetOutline.tsx";
 import { RoomLighting } from "@/three/lighting/RoomLighting.tsx";
 import { MenuType } from "@/constants/menuConfig.ts";
 
@@ -21,6 +22,8 @@ interface SceneProps {
 	onReady?: () => void;
 	controlsEnabled?: boolean;
 	onLookAtChange?: (target: LookAtTarget | null) => void;
+	/** Outline the looked-at interactable */
+	highlightTarget?: boolean;
 }
 
 export function Scene({
@@ -30,6 +33,7 @@ export function Scene({
 	onReady,
 	controlsEnabled = true,
 	onLookAtChange,
+	highlightTarget = false,
 }: SceneProps) {
 	const [showHelpers, setShowHelpers] = useState(false);
 	const [internalShowStats, setInternalShowStats] = useState(false);
@@ -133,13 +137,15 @@ export function Scene({
 			</Suspense>
 
 			{/* Bloom post-processing for high-emission palette glow */}
-			<EffectComposer>
+			{/* autoClear is off because the outline pass requires it */}
+			<EffectComposer autoClear={false}>
 				<Bloom
 					luminanceThreshold={1.0}
 					luminanceSmoothing={0.25}
 					intensity={1.2}
 					mipmapBlur
 				/>
+				<TargetOutline enabled={highlightTarget} />
 			</EffectComposer>
 		</Canvas>
 	);

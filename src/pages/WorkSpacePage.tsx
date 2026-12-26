@@ -135,6 +135,20 @@ export function WorkSpacePage() {
 		};
 	}, [hasStarted, inspectedItem, lookAtTarget]);
 
+	// What E would do right now. There is no prompt or outline for the section
+	// already being viewed, since both would get in its way.
+	const interaction = lookAtTarget?.interaction;
+	const prompt =
+		hasStarted &&
+		inspectedItem === null &&
+		interaction &&
+		!(
+			interaction.action.type === "section" &&
+			interaction.action.section === activeSection
+		)
+			? interaction
+			: null;
+
 	return (
 		<main className="workspace-container">
 			{/* Fullscreen 3D Room — preloads behind the loading screen */}
@@ -145,6 +159,7 @@ export function WorkSpacePage() {
 					onReady={handleSceneReady}
 					controlsEnabled={hasStarted && inspectedItem === null}
 					onLookAtChange={setLookAtTarget}
+					highlightTarget={prompt !== null}
 				/>
 			</div>
 
@@ -182,28 +197,18 @@ export function WorkSpacePage() {
 			)}
 
 			{/* Bottom-center interact prompt HUD */}
-			{hasStarted &&
-				lookAtTarget?.interaction &&
-				// No prompt for the section already being viewed: it would cover it
-				!(
-					lookAtTarget.interaction.action.type === "section" &&
-					lookAtTarget.interaction.action.section === activeSection
-				) &&
-				inspectedItem === null && (
-					<div
-						className="interact-hud hud-panel hud-cut"
-						role="status"
-						aria-live="polite"
-					>
-						<kbd className="hud-key">E</kbd>
-						<span className="interact-hud-prompt">
-							{t(
-								lookAtTarget.interaction.promptKey,
-								lookAtTarget.interaction.promptParams
-							)}
-						</span>
-					</div>
-				)}
+			{prompt && (
+				<div
+					className="interact-hud hud-panel hud-cut"
+					role="status"
+					aria-live="polite"
+				>
+					<kbd className="hud-key">E</kbd>
+					<span className="interact-hud-prompt">
+						{t(prompt.promptKey, prompt.promptParams)}
+					</span>
+				</div>
+			)}
 
 			{/* Inspectable item modal */}
 			{inspectedItem && (
