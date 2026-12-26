@@ -54,33 +54,25 @@ export function WorkSpacePage() {
 		setActiveSection(null);
 	}, []);
 
+	// The click that leaves the viewer is what lets the browser capture the
+	// mouse again, in case it was released while inspecting
+	const handleExitInspect = useCallback(() => {
+		const element = lockToRestoreRef.current;
+		if (!element || document.pointerLockElement === element) return;
+		Promise.resolve(element.requestPointerLock?.()).catch(() => {});
+	}, []);
+
 	// Called once the object is back in its place
 	const handleCloseInspect = useCallback(() => {
 		setInspectedItem(null);
-
-		const element = lockToRestoreRef.current;
-		lockToRestoreRef.current = null;
-		if (!element) {
-			// The mouse was free before, so free it again
-			if (document.pointerLockElement) document.exitPointerLock?.();
-			return;
+		// The mouse was free before, so free it again
+		if (!lockToRestoreRef.current && document.pointerLockElement) {
+			document.exitPointerLock?.();
 		}
-		if (document.pointerLockElement === element) return;
-
-		const capture = () =>
-			Promise.resolve(element.requestPointerLock?.()).catch(() => {
-				// Browsers refuse right after Escape released the mouse, so
-				// capture it on the next click in the room instead
-				element.addEventListener(
-					"pointerdown",
-					() => void element.requestPointerLock?.(),
-					{ once: true }
-				);
-			});
-		void capture();
+		lockToRestoreRef.current = null;
 	}, []);
 
-	// Escape unfocuses the section. The inspect viewer handles its own Escape.
+	// Escape unfocuses the section. Not while inspecting.
 	useEffect(() => {
 		if (!hasStarted || inspectedItem !== null) return;
 		if (activeSection === null) return;
@@ -225,6 +217,7 @@ export function WorkSpacePage() {
 			{inspectedItem && (
 				<InspectViewer
 					{...inspectedItem}
+					onExit={handleExitInspect}
 					onClosed={handleCloseInspect}
 				/>
 			)}
