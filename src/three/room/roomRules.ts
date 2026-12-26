@@ -14,11 +14,14 @@ export const HIDDEN = /^(SpawnPoint|HexLamp|DeskDrawerTarget\d+)$/;
 /** Desk drawers, which slide open and closed */
 export const DRAWER = /^DeskDrawer\d+$/;
 
+/** The clock that shows the system time (see WallClock) */
+export const WALL_CLOCK = /^DigitalAnalogWallClock$/;
+
 /** First match wins; anything unlisted is "standard" (no glow) */
 export const TIER_RULES: ReadonlyArray<[RegExp, EmissionTier]> = [
 	[/^LED\d/, "ledStrips"],
 	[/^(LEDTriangle|WingsofFreedom|SwordProps$)/, "wallArt"],
-	[/^(DigitalClock|LedPS|GIElements$)/, "neonSigns"],
+	[/^(LedPS|GIElements$)/, "neonSigns"],
 	[/^PCTower$/, "pcAccents"],
 	[/^(MonitorScreen\d|PCTowerScreen$|LapTopScreen$)/, "screen"],
 	[/^(Ceiling$|CeilingLamp|Light$|AVR\d|MysteryBox$)/, "lamp"],

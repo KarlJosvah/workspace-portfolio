@@ -3,6 +3,7 @@ import type { GlowMaterials } from "@/constants/emissionConfig.ts";
 import type { MenuType } from "@/constants/menuConfig.ts";
 import { MonitorScreen } from "@/three/components/MonitorScreen.tsx";
 import { Drawer } from "@/three/room/Drawer.tsx";
+import { WallClock } from "@/three/room/WallClock.tsx";
 import { SCREENS } from "@/three/room/screens.ts";
 import {
 	DRAWER,
@@ -10,6 +11,7 @@ import {
 	PALETTE_MATERIAL,
 	SHADOW_RULES,
 	TIER_RULES,
+	WALL_CLOCK,
 } from "@/three/room/roomRules.ts";
 
 export interface RoomNodeProps {
@@ -26,6 +28,10 @@ function matchRule<T>(
 	name: string
 ): T | undefined {
 	return rules.find(([pattern]) => pattern.test(name))?.[1];
+}
+
+function resolveShadows(name: string) {
+	return matchRule(SHADOW_RULES, name) ?? DEFAULT_SHADOWS;
 }
 
 function resolveMaterial(
@@ -58,6 +64,16 @@ export function RoomNode({ node, ...room }: RoomNodeProps) {
 	const mesh = node as THREE.Mesh;
 	if (!mesh.isMesh) return <group {...transform}>{children}</group>;
 
+	if (WALL_CLOCK.test(mesh.name)) {
+		return (
+			<WallClock
+				node={mesh}
+				glowMaterials={glowMaterials}
+				partShadows={resolveShadows}
+			/>
+		);
+	}
+
 	const material = resolveMaterial(mesh, glowMaterials);
 
 	if (DRAWER.test(mesh.name)) {
@@ -68,7 +84,7 @@ export function RoomNode({ node, ...room }: RoomNodeProps) {
 		);
 	}
 
-	const shadows = matchRule(SHADOW_RULES, mesh.name) ?? DEFAULT_SHADOWS;
+	const shadows = resolveShadows(mesh.name);
 	const screen = SCREENS[mesh.name];
 	const isOn = screen !== undefined && openScreens.has(screen.section);
 
