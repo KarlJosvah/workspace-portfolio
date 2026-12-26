@@ -9,6 +9,8 @@ export type InteractionAction =
 			subtitle?: string;
 			description: string;
 	  }
+	/** A handheld-game message box, one string per line */
+	| { type: "dialog"; lines: string[] }
 	| { type: "custom"; onInteract: () => void };
 
 export interface InteractableDefinition {
@@ -276,11 +278,9 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 		config: {
 			promptKey: "interactions.prompts.snorlax",
 			action: {
-				type: "inspect",
-				title: "Snorlax Figure",
-				subtitle: "Shelf Collectible",
-				description:
-					"Guard of the top shelf, taking a well-earned nap above the fridge.",
+				type: "dialog",
+				// The line from the games, so it is not translated
+				lines: ["A sleeping POKéMON", "blocks the way!"],
 			},
 		},
 	},

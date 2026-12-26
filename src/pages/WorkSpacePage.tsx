@@ -4,6 +4,7 @@ import Scene from "@/three/Scene.tsx";
 import Header from "@/sections/Header.tsx";
 import Hotbar from "@/sections/Hotbar.tsx";
 import ControlsHint from "@/components/ui/ControlsHint.tsx";
+import GameDialog from "@/components/ui/GameDialog.tsx";
 import LoadingScreen from "@/components/ui/LoadingScreen.tsx";
 import SectionOverlay from "@/components/ui/overlay/SectionOverlay.tsx";
 import { MenuType } from "@/constants/menuConfig.ts";
@@ -31,6 +32,8 @@ export function WorkSpacePage() {
 	const [inspectedItem, setInspectedItem] = useState<InspectedItem | null>(
 		null
 	);
+	/** Lines of the message box, while one is open */
+	const [dialog, setDialog] = useState<string[] | null>(null);
 	const [activeSection, setActiveSection] = useState<MenuType | null>(
 		MenuType.Hero
 	);
@@ -53,6 +56,10 @@ export function WorkSpacePage() {
 
 	const handleClose = useCallback(() => {
 		setActiveSection(null);
+	}, []);
+
+	const handleCloseDialog = useCallback(() => {
+		setDialog(null);
 	}, []);
 
 	// The click that leaves the viewer is what lets the browser capture the
@@ -88,6 +95,7 @@ export function WorkSpacePage() {
 	// detector never reports the floor, walls or ceiling.
 	useEffect(() => {
 		if (!hasStarted || inspectedItem !== null || !lookAtTarget) return;
+		if (dialog !== null) return;
 		const handleKeyDown = (e: KeyboardEvent) => {
 			// Not with a modifier, so that Ctrl+Shift+I still opens dev tools
 			if (e.code !== "KeyI" || e.repeat) return;
@@ -99,11 +107,11 @@ export function WorkSpacePage() {
 		return () => {
 			window.removeEventListener("keydown", handleKeyDown);
 		};
-	}, [hasStarted, inspectedItem, lookAtTarget, openInspect]);
+	}, [hasStarted, inspectedItem, dialog, lookAtTarget, openInspect]);
 
-	// Escape unfocuses the section. Not while inspecting.
+	// Escape unfocuses the section. Not while inspecting or in a dialog.
 	useEffect(() => {
-		if (!hasStarted || inspectedItem !== null) return;
+		if (!hasStarted || inspectedItem !== null || dialog !== null) return;
 		if (activeSection === null) return;
 		const handleKeyDown = (e: KeyboardEvent) => {
 			if (e.key === "Escape") handleClose();
@@ -112,11 +120,11 @@ export function WorkSpacePage() {
 		return () => {
 			window.removeEventListener("keydown", handleKeyDown);
 		};
-	}, [hasStarted, inspectedItem, activeSection, handleClose]);
+	}, [hasStarted, inspectedItem, dialog, activeSection, handleClose]);
 
 	// Global 'E' key listener to trigger interaction with the looked-at object
 	useEffect(() => {
-		if (!hasStarted || inspectedItem !== null) return;
+		if (!hasStarted || inspectedItem !== null || dialog !== null) return;
 		const interaction = lookAtTarget?.interaction;
 		if (!interaction) return;
 
@@ -142,6 +150,8 @@ export function WorkSpacePage() {
 					document.exitPointerLock?.();
 				}
 				setActiveSection(action.section);
+			} else if (action.type === "dialog") {
+				setDialog(action.lines);
 			} else if (action.type === "inspect") {
 				const source = getInspectSource();
 				if (!source) return;
@@ -158,7 +168,7 @@ export function WorkSpacePage() {
 		return () => {
 			window.removeEventListener("keydown", handleKeyDown);
 		};
-	}, [hasStarted, inspectedItem, lookAtTarget, openInspect]);
+	}, [hasStarted, inspectedItem, dialog, lookAtTarget, openInspect]);
 
 	// What E would do right now. There is no prompt or outline for the section
 	// already being viewed, since both would get in its way.
@@ -166,6 +176,7 @@ export function WorkSpacePage() {
 	const prompt =
 		hasStarted &&
 		inspectedItem === null &&
+		dialog === null &&
 		interaction &&
 		!(
 			interaction.action.type === "section" &&
@@ -182,7 +193,9 @@ export function WorkSpacePage() {
 					activeSection={activeSection}
 					onExitSection={handleClose}
 					onReady={handleSceneReady}
-					controlsEnabled={hasStarted && inspectedItem === null}
+					controlsEnabled={
+						hasStarted && inspectedItem === null && dialog === null
+					}
 					onLookAtChange={setLookAtTarget}
 					highlightTarget={prompt !== null}
 				/>
@@ -198,7 +211,9 @@ export function WorkSpacePage() {
 			<Hotbar
 				activeSection={activeSection}
 				onSectionChange={handleSectionChange}
-				shortcutsEnabled={hasStarted && inspectedItem === null}
+				shortcutsEnabled={
+					hasStarted && inspectedItem === null && dialog === null
+				}
 			/>
 
 			{/*
@@ -233,6 +248,11 @@ export function WorkSpacePage() {
 						{t(prompt.promptKey, prompt.promptParams)}
 					</span>
 				</div>
+			)}
+
+			{/* Message box, over the hotbar */}
+			{dialog && (
+				<GameDialog lines={dialog} onClose={handleCloseDialog} />
 			)}
 
 			{/* Full-screen view of an inspected object */}
