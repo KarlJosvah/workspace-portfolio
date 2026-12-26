@@ -1,4 +1,4 @@
-﻿import { useEffect, lazy, Suspense } from "react";
+﻿import { lazy, Suspense } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { MenuType } from "@/constants/menuConfig.ts";
 import "@/components/ui/overlay/SectionOverlay.css";
@@ -21,23 +21,9 @@ const SECTION_MAP: Partial<Record<MenuType, React.ComponentType>> = {
 
 interface SectionOverlayProps {
 	activeSection: MenuType | null;
-	onClose: () => void;
 }
 
-export function SectionOverlay({
-	activeSection,
-	onClose,
-}: SectionOverlayProps) {
-	// ESC always fires on window â€” works even while canvas has pointer focus
-	useEffect(() => {
-		if (activeSection === null) return;
-		const onKey = (e: KeyboardEvent) => {
-			if (e.key === "Escape") onClose();
-		};
-		window.addEventListener("keydown", onKey);
-		return () => window.removeEventListener("keydown", onKey);
-	}, [activeSection, onClose]);
-
+export function SectionOverlay({ activeSection }: SectionOverlayProps) {
 	const Section =
 		activeSection !== null ? (SECTION_MAP[activeSection] ?? null) : null;
 
