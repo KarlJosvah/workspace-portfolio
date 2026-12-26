@@ -165,7 +165,7 @@
 	},
 	"interactions": {
 		"defaultPrompt": "Interact",
-		"viewer": {"orbit": "Orbit", "zoom": "Zoom", "close": "Close"},
+		"viewer": {"orbit": "Orbit", "zoom": "Zoom", "close": "Close", "background": "Background"},
 		"drawer": {
 			"open": "Open Desk Drawer #{{number}}",
 			"close": "Close Desk Drawer #{{number}}"

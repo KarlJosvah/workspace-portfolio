@@ -72,6 +72,23 @@
 	gap: 8px;
 }
 
+/* White background: the text turns dark to stay readable on it */
+.inspect-viewer.white {
+	--text-main: #10131d;
+	--text-secondary: #333a4f;
+	--text-muted: #5a627a;
+	--accent-info: #0b7d6a;
+}
+
+.inspect-viewer.white .inspect-viewer-backdrop {
+	background: #BBB;
+}
+
+.inspect-viewer.white .hud-key {
+	background: #10131d;
+	color: #BBB;
+}
+
 /* No room beside the object on narrow screens, so sit below it */
 @media (max-width: 800px) {
 	.inspect-viewer-details {

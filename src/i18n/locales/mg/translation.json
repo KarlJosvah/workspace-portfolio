@@ -165,7 +165,7 @@
 	},
 	"interactions": {
 		"defaultPrompt": "Hifandray",
-		"viewer": {"orbit": "Ahodina", "zoom": "Halehibeazo", "close": "Hidio"},
+		"viewer": {"orbit": "Ahodina", "zoom": "Halehibeazo", "close": "Hidio", "background": "Lafika"},
 		"drawer": {
 			"open": "Sokafy ny vatasarihana #{{number}}",
 			"close": "Akatony ny vatasarihana #{{number}}"

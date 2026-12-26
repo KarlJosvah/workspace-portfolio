@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Canvas } from "@react-three/fiber";
 import { useTranslation } from "react-i18next";
@@ -22,12 +22,14 @@ interface InspectViewerProps {
 const HINTS = [
 	{ id: "orbit", key: "Mouse" },
 	{ id: "zoom", key: "Scroll" },
+	{ id: "background", key: "RMB" },
 	{ id: "close", key: "LMB" },
 ];
 
 /**
  * Full-screen view of one object. It covers the whole page and takes all
- * input: the mouse orbits, the wheel zooms and only a left click leaves.
+ * input: the mouse orbits, the wheel zooms, a right click swaps the black
+ * background for a white one and only a left click leaves.
  */
 export function InspectViewer({
 	source,
@@ -38,6 +40,8 @@ export function InspectViewer({
 	onClosed,
 }: InspectViewerProps) {
 	const { t } = useTranslation();
+	/** Black every time the viewer opens */
+	const [isWhite, setIsWhite] = useState(false);
 	const rootRef = useRef<HTMLDivElement>(null);
 	const input = useRef<OrbitInput>({
 		dx: 0,
@@ -63,7 +67,9 @@ export function InspectViewer({
 		};
 		const handlePointerDown = (e: PointerEvent) => {
 			e.stopImmediatePropagation();
-			if (e.button !== 0 || input.current.closing) return;
+			if (input.current.closing) return;
+			if (e.button === 2) setIsWhite((white) => !white);
+			if (e.button !== 0) return;
 			input.current.closing = true;
 			onExit();
 		};
@@ -93,7 +99,7 @@ export function InspectViewer({
 	return createPortal(
 		<div
 			ref={rootRef}
-			className="inspect-viewer"
+			className={`inspect-viewer ${isWhite ? "white" : ""}`}
 			role="dialog"
 			aria-modal="true"
 			aria-labelledby="inspect-viewer-title"

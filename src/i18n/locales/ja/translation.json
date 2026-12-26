@@ -165,7 +165,7 @@
 	},
 	"interactions": {
 		"defaultPrompt": "操作する",
-		"viewer": {"orbit": "回転", "zoom": "ズーム", "close": "閉じる"},
+		"viewer": {"orbit": "回転", "zoom": "ズーム", "close": "閉じる", "background": "背景"},
 		"drawer": {
 			"open": "引き出し #{{number}} を開く",
 			"close": "引き出し #{{number}} を閉じる"
