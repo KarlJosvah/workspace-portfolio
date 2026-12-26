@@ -1,4 +1,4 @@
-﻿import { lazy, Suspense } from "react";
+import { lazy, Suspense } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { MenuType } from "@/constants/menuConfig.ts";
 import "@/components/ui/overlay/SectionOverlay.css";
@@ -14,16 +14,26 @@ const SkillsSection = lazy(() => import("@/sections/panels/SkillsSection.tsx"));
  *   - ProfessionalExperiences → LapTop
  *   - Contact              → Monitor003
  */
-const SECTION_MAP: Partial<Record<MenuType, React.ComponentType>> = {
-	[MenuType.Hero]: HeroSection,
-	[MenuType.TechnicalSkills]: SkillsSection,
-};
+interface SectionProps {
+	onNavigate: (section: MenuType) => void;
+}
+
+const SECTION_MAP: Partial<Record<MenuType, React.ComponentType<SectionProps>>> =
+	{
+		[MenuType.Hero]: HeroSection,
+		[MenuType.TechnicalSkills]: SkillsSection,
+	};
 
 interface SectionOverlayProps {
 	activeSection: MenuType | null;
+	/** Lets a section send the player to another one */
+	onNavigate: (section: MenuType) => void;
 }
 
-export function SectionOverlay({ activeSection }: SectionOverlayProps) {
+export function SectionOverlay({
+	activeSection,
+	onNavigate,
+}: SectionOverlayProps) {
 	const Section =
 		activeSection !== null ? (SECTION_MAP[activeSection] ?? null) : null;
 
@@ -44,7 +54,7 @@ export function SectionOverlay({ activeSection }: SectionOverlayProps) {
 						transition={{ duration: 0.22, ease: "easeOut" }}
 					>
 						<Suspense fallback={null}>
-							<Section />
+							<Section onNavigate={onNavigate} />
 						</Suspense>
 					</motion.div>
 				)}

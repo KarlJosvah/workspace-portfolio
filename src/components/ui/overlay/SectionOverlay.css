@@ -97,10 +97,10 @@
 	background: var(--accent-primary);
 	color: var(--accent-ink);
 	font-family: var(--font-hud);
+	font-size: 1rem;
 	font-weight: 700;
 	text-transform: uppercase;
 	letter-spacing: 0.14em;
-	text-decoration: none;
 	text-shadow: none;
 }
 

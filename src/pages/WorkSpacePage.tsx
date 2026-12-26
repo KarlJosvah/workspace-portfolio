@@ -167,7 +167,10 @@ export function WorkSpacePage() {
 			 * Root has pointer-events: none so WASD walk and drag-to-look remain active.
 			 * Pressing ESC or clicking the active menu button closes it.
 			 */}
-			<SectionOverlay activeSection={activeSection} />
+			<SectionOverlay
+				activeSection={activeSection}
+				onNavigate={setActiveSection}
+			/>
 
 			{/* Top-center look-at HUD */}
 			{hasStarted && lookAtTarget && inspectedItem === null && (

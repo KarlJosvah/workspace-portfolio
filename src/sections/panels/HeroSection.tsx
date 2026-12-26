@@ -1,6 +1,11 @@
 import { useTranslation } from "react-i18next";
+import { MenuType } from "@/constants/menuConfig.ts";
 
-export function HeroSection() {
+interface HeroSectionProps {
+	onNavigate: (section: MenuType) => void;
+}
+
+export function HeroSection({ onNavigate }: HeroSectionProps) {
 	const { t } = useTranslation();
 
 	return (
@@ -10,12 +15,20 @@ export function HeroSection() {
 			<span className="hero-rule" />
 			<p className="text-overlay-body">{t("sections.hero.bio")}</p>
 			<div className="text-overlay-actions">
-				<a href="#projects" className="text-link hud-cut">
+				<button
+					type="button"
+					className="text-link hud-cut"
+					onClick={() => onNavigate(MenuType.FeaturedProjects)}
+				>
 					{t("sections.hero.ctaProjects")} →
-				</a>
-				<a href="#contact" className="text-link secondary hud-cut">
+				</button>
+				<button
+					type="button"
+					className="text-link secondary hud-cut"
+					onClick={() => onNavigate(MenuType.Contact)}
+				>
 					{t("sections.hero.ctaContact")}
-				</a>
+				</button>
 			</div>
 		</div>
 	);
