@@ -25,6 +25,52 @@ interface RegistryEntry {
 	config: Omit<InteractableDefinition, "id"> & { id?: string };
 }
 
+/** The seven Gnoses on the chess area shelf, each inspectable on its own */
+const GNOSES: { element: string; nation: string; description: string }[] = [
+	{
+		element: "Anemo",
+		nation: "Mondstadt",
+		description:
+			"Chess piece of the Anemo Archon, Barbatos, who watches over the city of freedom.",
+	},
+	{
+		element: "Geo",
+		nation: "Liyue",
+		description:
+			"Chess piece of the Geo Archon, Morax, keeper of the land of contracts.",
+	},
+	{
+		element: "Electro",
+		nation: "Inazuma",
+		description:
+			"Chess piece of the Electro Archon, whose nation pursues eternity.",
+	},
+	{
+		element: "Dendro",
+		nation: "Sumeru",
+		description:
+			"Chess piece of the Dendro Archon, patron of the nation of wisdom.",
+	},
+	{
+		element: "Hydro",
+		nation: "Fontaine",
+		description:
+			"Chess piece of the Hydro Archon, from the nation of justice.",
+	},
+	{
+		element: "Pyro",
+		nation: "Natlan",
+		description:
+			"Chess piece of the Pyro Archon, from the nation of war.",
+	},
+	{
+		element: "Cryo",
+		nation: "Snezhnaya",
+		description:
+			"Chess piece of the Cryo Archon, the Tsaritsa, who seeks to gather the other Gnoses.",
+	},
+];
+
 /**
  * Central interaction registry for GLB nodes.
  * Supports exact sanitized node names or RegExp patterns.
@@ -227,20 +273,21 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 			},
 		},
 	},
-	{
-		match: /^Gnosis/i,
-		config: {
-			id: "gnosis-collection",
-			promptKey: "interactions.prompts.gnosisCollection",
-			action: {
-				type: "inspect",
-				title: "The Seven Gnosis",
-				subtitle: "Teyvat Artifacts",
-				description:
-					"Chess-piece elemental foci representing Anemo, Geo, Electro, Dendro, Hydro, Pyro, and Cryo.",
+	...GNOSES.map(
+		({ element, nation, description }): RegistryEntry => ({
+			match: new RegExp(`^Gnosis\\.?${element}`, "i"),
+			config: {
+				id: `gnosis-${element.toLowerCase()}`,
+				promptKey: `interactions.prompts.gnosis${element}`,
+				action: {
+					type: "inspect",
+					title: `${element} Gnosis`,
+					subtitle: `Teyvat Artifacts · ${nation}`,
+					description,
+				},
 			},
-		},
-	},
+		})
+	),
 	{
 		match: /^SAO\.?Crystal/i,
 		config: {
