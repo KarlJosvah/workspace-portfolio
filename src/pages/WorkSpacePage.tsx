@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import Scene from "@/three/Scene.tsx";
 import Header from "@/sections/Header.tsx";
@@ -28,6 +28,9 @@ export function WorkSpacePage() {
 		MenuType.Hero
 	);
 
+	// Element that held pointer lock when the inspect modal opened, if any
+	const lockToRestoreRef = useRef<Element | null>(null);
+
 	const handleSceneReady = useCallback(() => {
 		setIsSceneReady(true);
 	}, []);
@@ -45,8 +48,19 @@ export function WorkSpacePage() {
 		setActiveSection(null);
 	}, []);
 
+	// Every way of closing the modal goes through here
 	const handleCloseInspect = useCallback(() => {
 		setInspectedItem(null);
+
+		const element = lockToRestoreRef.current;
+		lockToRestoreRef.current = null;
+		if (!element) return;
+		try {
+			// Allowed even from Escape because we released the lock ourselves
+			Promise.resolve(element.requestPointerLock?.()).catch(() => {});
+		} catch {
+			// Ignore pointer lock rejection (e.g. user/browser policy)
+		}
 	}, []);
 
 	// Global Escape listener: close inspect modal first, otherwise unfocus section
@@ -103,6 +117,7 @@ export function WorkSpacePage() {
 				}
 				setActiveSection(action.section);
 			} else if (action.type === "inspect") {
+				lockToRestoreRef.current = document.pointerLockElement;
 				if (document.pointerLockElement) {
 					document.exitPointerLock?.();
 				}
