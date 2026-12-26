@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { GLYPHS } from "@/components/ui/pixelFont.ts";
+import { loadSound } from "@/utils/loadSound.ts";
 import "@/components/ui/GameDialog.css";
 
 interface GameDialogProps {
@@ -14,9 +15,8 @@ const SPACE_WIDTH = 4;
 /** Time between two letters appearing */
 const TYPE_DELAY_MS = 35;
 
-/** Played when the finished message is dismissed. Loaded ahead, so it is on time */
-const plink = new Audio(encodeURI("/assets/audio/pokémon-plink.mp3"));
-plink.preload = "auto";
+/** Played when the finished message is dismissed. Loaded with the page */
+const playPlink = loadSound("/assets/audio/pokémon-plink.mp3");
 
 /** The SVG path of every letter, placed as it sits on its line */
 function layOut(lines: string[]) {
@@ -71,9 +71,7 @@ export function GameDialog({ lines, onClose }: GameDialogProps) {
 				setShown(letters.length);
 				return;
 			}
-			plink.currentTime = 0;
-			// A sound that cannot play must not keep the box open
-			plink.play().catch(() => {});
+			playPlink();
 			onClose();
 		};
 		const handleKeyDown = (e: KeyboardEvent) => {
