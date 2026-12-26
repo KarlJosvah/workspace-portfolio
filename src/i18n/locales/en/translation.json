@@ -165,7 +165,7 @@
 	},
 	"interactions": {
 		"defaultPrompt": "Interact",
-		"closeModal": "Close (Esc)",
+		"viewer": {"orbit": "Orbit", "zoom": "Zoom", "close": "Close"},
 		"drawer": {
 			"open": "Open Desk Drawer #{{number}}",
 			"close": "Close Desk Drawer #{{number}}"

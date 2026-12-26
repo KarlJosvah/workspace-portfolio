@@ -19,6 +19,11 @@ export function setHighlighted(root: THREE.Object3D | null): void {
 	listeners.forEach((listener) => listener());
 }
 
+/** The object the outlined meshes belong to. */
+export function getHighlightedRoot(): THREE.Object3D | null {
+	return current;
+}
+
 export function getHighlighted(): THREE.Object3D[] {
 	return meshes;
 }

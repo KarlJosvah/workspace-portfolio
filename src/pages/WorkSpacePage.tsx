@@ -8,9 +8,15 @@ import LoadingScreen from "@/components/ui/LoadingScreen.tsx";
 import SectionOverlay from "@/components/ui/overlay/SectionOverlay.tsx";
 import { MenuType } from "@/constants/menuConfig.ts";
 import type { LookAtTarget } from "@/three/utils/LookAtDetector.tsx";
+import InspectViewer from "@/three/inspect/InspectViewer.tsx";
+import {
+	getInspectSource,
+	type InspectSource,
+} from "@/three/inspect/inspectSource.ts";
 import "@/pages/WorkSpacePage.css";
 
 interface InspectedItem {
+	source: InspectSource;
 	title: string;
 	subtitle?: string;
 	description: string;
@@ -28,7 +34,7 @@ export function WorkSpacePage() {
 		MenuType.Hero
 	);
 
-	// Element that held pointer lock when the inspect modal opened, if any
+	// Element that held pointer lock when the inspect viewer opened, if any
 	const lockToRestoreRef = useRef<Element | null>(null);
 
 	const handleSceneReady = useCallback(() => {
@@ -48,45 +54,44 @@ export function WorkSpacePage() {
 		setActiveSection(null);
 	}, []);
 
-	// Every way of closing the modal goes through here
+	// Called once the object is back in its place
 	const handleCloseInspect = useCallback(() => {
 		setInspectedItem(null);
 
 		const element = lockToRestoreRef.current;
 		lockToRestoreRef.current = null;
-		if (!element) return;
-		try {
-			// Allowed even from Escape because we released the lock ourselves
-			Promise.resolve(element.requestPointerLock?.()).catch(() => {});
-		} catch {
-			// Ignore pointer lock rejection (e.g. user/browser policy)
+		if (!element) {
+			// The mouse was free before, so free it again
+			if (document.pointerLockElement) document.exitPointerLock?.();
+			return;
 		}
+		if (document.pointerLockElement === element) return;
+
+		const capture = () =>
+			Promise.resolve(element.requestPointerLock?.()).catch(() => {
+				// Browsers refuse right after Escape released the mouse, so
+				// capture it on the next click in the room instead
+				element.addEventListener(
+					"pointerdown",
+					() => void element.requestPointerLock?.(),
+					{ once: true }
+				);
+			});
+		void capture();
 	}, []);
 
-	// Global Escape listener: close inspect modal first, otherwise unfocus section
+	// Escape unfocuses the section. The inspect viewer handles its own Escape.
 	useEffect(() => {
-		if (!hasStarted) return;
-		if (inspectedItem === null && activeSection === null) return;
+		if (!hasStarted || inspectedItem !== null) return;
+		if (activeSection === null) return;
 		const handleKeyDown = (e: KeyboardEvent) => {
-			if (e.key === "Escape") {
-				if (inspectedItem !== null) {
-					handleCloseInspect();
-				} else if (activeSection !== null) {
-					handleClose();
-				}
-			}
+			if (e.key === "Escape") handleClose();
 		};
 		window.addEventListener("keydown", handleKeyDown);
 		return () => {
 			window.removeEventListener("keydown", handleKeyDown);
 		};
-	}, [
-		hasStarted,
-		inspectedItem,
-		activeSection,
-		handleCloseInspect,
-		handleClose,
-	]);
+	}, [hasStarted, inspectedItem, activeSection, handleClose]);
 
 	// Global 'E' key listener to trigger interaction with the looked-at object
 	useEffect(() => {
@@ -117,11 +122,17 @@ export function WorkSpacePage() {
 				}
 				setActiveSection(action.section);
 			} else if (action.type === "inspect") {
+				const source = getInspectSource();
+				if (!source) return;
 				lockToRestoreRef.current = document.pointerLockElement;
-				if (document.pointerLockElement) {
-					document.exitPointerLock?.();
+				// The mouse is captured for orbiting; this key press allows it
+				if (!document.pointerLockElement) {
+					Promise.resolve(document.body.requestPointerLock?.()).catch(
+						() => {}
+					);
 				}
 				setInspectedItem({
+					source,
 					title: action.title,
 					subtitle: action.subtitle,
 					description: action.description,
@@ -210,42 +221,12 @@ export function WorkSpacePage() {
 				</div>
 			)}
 
-			{/* Inspectable item modal */}
+			{/* Full-screen view of an inspected object */}
 			{inspectedItem && (
-				<div
-					className="inspect-modal-backdrop"
-					onClick={handleCloseInspect}
-					role="dialog"
-					aria-modal="true"
-					aria-labelledby="inspect-modal-title"
-				>
-					<div
-						className="inspect-modal-card hud-panel hud-cut"
-						onClick={(e) => e.stopPropagation()}
-					>
-						{inspectedItem.subtitle && (
-							<span className="inspect-modal-subtitle">
-								{inspectedItem.subtitle}
-							</span>
-						)}
-						<h2
-							id="inspect-modal-title"
-							className="inspect-modal-title"
-						>
-							{inspectedItem.title}
-						</h2>
-						<p className="inspect-modal-description">
-							{inspectedItem.description}
-						</p>
-						<button
-							type="button"
-							className="inspect-modal-close hud-cut"
-							onClick={handleCloseInspect}
-						>
-							{t("interactions.closeModal")}
-						</button>
-					</div>
-				</div>
+				<InspectViewer
+					{...inspectedItem}
+					onClosed={handleCloseInspect}
+				/>
 			)}
 
 			{/* Center look-at reticle dot */}

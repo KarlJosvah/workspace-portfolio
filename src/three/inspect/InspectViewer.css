@@ -1,0 +1,85 @@
+/* Covers the whole page, HUD and monitor panels included */
+.inspect-viewer {
+	--progress: 0;
+	position: fixed;
+	inset: 0;
+	z-index: 20000;
+	overflow: hidden;
+}
+
+.inspect-viewer-backdrop,
+.inspect-viewer-canvas {
+	position: absolute !important;
+	inset: 0;
+}
+
+.inspect-viewer-backdrop {
+	background: #000;
+	opacity: var(--progress);
+}
+
+.inspect-viewer-details {
+	position: absolute;
+	left: 4vw;
+	top: 50%;
+	width: min(24rem, 30vw);
+	display: flex;
+	flex-direction: column;
+	gap: 0.9rem;
+	padding-left: 1.4rem;
+	border-left: 4px solid var(--accent-info);
+	opacity: var(--progress);
+	/* Slides in from the left as it fades */
+	transform: translate(calc((var(--progress) - 1) * 2rem), -50%);
+}
+
+.inspect-viewer-subtitle {
+	font-family: var(--font-hud);
+	font-size: 12px;
+	text-transform: uppercase;
+	letter-spacing: 0.14em;
+	color: var(--accent-info);
+}
+
+.inspect-viewer-title {
+	font-family: var(--font-hud);
+	font-size: 2.2rem;
+	line-height: 1.15;
+	text-transform: uppercase;
+	color: var(--text-main);
+}
+
+.inspect-viewer-description {
+	line-height: 1.65;
+	color: var(--text-secondary);
+}
+
+.inspect-viewer-hints {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-top: 1rem;
+	padding: 0;
+	list-style: none;
+	font-family: var(--font-hud);
+	font-size: 13px;
+	color: var(--text-muted);
+}
+
+.inspect-viewer-hints li {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+/* No room beside the object on narrow screens, so sit below it */
+@media (max-width: 800px) {
+	.inspect-viewer-details {
+		left: 1.25rem;
+		right: 1.25rem;
+		top: auto;
+		bottom: 1.25rem;
+		width: auto;
+		transform: none;
+	}
+}

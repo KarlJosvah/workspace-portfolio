@@ -88,11 +88,8 @@ export function SmoothCameraController({
 			activeKeys.current.clear();
 			isDragging.current = false;
 			velocity.current.set(0, 0, 0);
-			if (document.pointerLockElement === gl.domElement) {
-				document.exitPointerLock?.();
-			}
 		}
-	}, [enabled, gl]);
+	}, [enabled]);
 
 	useEffect(() => {
 		onExitSectionRef.current = onExitSection;

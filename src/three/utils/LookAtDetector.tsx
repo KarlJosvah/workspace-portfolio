@@ -7,6 +7,7 @@ import {
 } from "@/constants/interactions.ts";
 import { setPointedObject } from "@/three/utils/pointedObjectStore.ts";
 import { setHighlighted } from "@/three/utils/highlightStore.ts";
+import { setRoomCamera } from "@/three/inspect/inspectSource.ts";
 
 export interface LookAtTarget {
 	label: string;
@@ -73,6 +74,10 @@ export function LookAtDetector({
 	const onTargetChangeRef = useRef(onTargetChange);
 	const lastKeyRef = useRef<string | null>(null);
 	const elapsedRef = useRef(0);
+
+	useEffect(() => {
+		setRoomCamera(camera);
+	}, [camera]);
 
 	useEffect(() => {
 		onTargetChangeRef.current = onTargetChange;

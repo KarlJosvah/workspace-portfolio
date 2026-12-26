@@ -165,7 +165,7 @@
 	},
 	"interactions": {
 		"defaultPrompt": "Interagir",
-		"closeModal": "Fermer (Échap)",
+		"viewer": {"orbit": "Tourner", "zoom": "Zoom", "close": "Fermer"},
 		"drawer": {
 			"open": "Ouvrir le tiroir #{{number}}",
 			"close": "Fermer le tiroir #{{number}}"
