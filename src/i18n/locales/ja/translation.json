@@ -7,7 +7,7 @@
 		"mg": "Malagasy"
 	},
 	"controls": {
-		"labels": {"zoom": "ズーム", "walk": "移動", "look": "視点", "capture": "マウス固定", "fps": "FPS"},
+		"labels": {"cinematic": "シネマティック", "zoom": "ズーム", "walk": "移動", "look": "視点", "capture": "マウス固定", "fps": "FPS"},
 		"walk": "移動",
 		"walkWithHeight": "移動（視点高: {{height}}m）",
 		"look": "ドラッグで視点移動",

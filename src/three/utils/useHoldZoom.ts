@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { CAMERA_CONFIG } from "@/constants/global.ts";
+import { isCinematic } from "@/three/utils/cinematicStore.ts";
 
 const ZOOM = { key: "KeyX", initial: 2, min: 1.25, max: 6, wheelSpeed: 0.0015 };
 
@@ -78,7 +79,12 @@ export function useHoldZoom(enabled: boolean) {
 				: fovForZoom(level.current);
 		if (camera.fov === target) return;
 
-		const next = THREE.MathUtils.damp(camera.fov, target, 14, delta);
+		const next = THREE.MathUtils.damp(
+			camera.fov,
+			target,
+			isCinematic() ? 4 : 14,
+			delta
+		);
 		camera.fov = Math.abs(next - target) < 0.01 ? target : next;
 		camera.updateProjectionMatrix();
 	});

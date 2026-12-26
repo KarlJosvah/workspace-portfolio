@@ -26,6 +26,16 @@
 	gap: 5px;
 }
 
+/* A mode that is currently switched on */
+.controls-row.active {
+	color: var(--accent-primary);
+}
+
+.controls-row.active .hud-key {
+	background: var(--accent-primary);
+	color: var(--accent-ink);
+}
+
 /* Below this width it would collide with the hotbar */
 @media (max-width: 1100px) {
 	.controls-hint {

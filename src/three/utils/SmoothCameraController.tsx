@@ -11,6 +11,10 @@ import {
 } from "@/constants/cameraWaypoints.ts";
 import { CAMERA_CONFIG } from "@/constants/global.ts";
 import { useHoldZoom } from "@/three/utils/useHoldZoom.ts";
+import {
+	isCinematic,
+	toggleCinematic,
+} from "@/three/utils/cinematicStore.ts";
 import { MODEL_URL, type GLTFResult } from "@/three/utils/roomTypes.ts";
 
 export interface SmoothCameraControllerProps {
@@ -42,6 +46,10 @@ const _right = new THREE.Vector3();
 const _moveDir = new THREE.Vector3();
 const _startPos = new THREE.Vector3();
 const _targetPos = new THREE.Vector3();
+
+/** How quickly the camera follows input; lower rates drift longer. */
+const DIRECT = { look: 20, move: 12, speed: 1, glide: 1.4 };
+const CINEMATIC = { look: 3.5, move: 2.5, speed: 0.6, glide: 2.6 };
 
 /**
  * Cubic ease-in-out curve for cinematic camera acceleration and deceleration.
@@ -192,7 +200,7 @@ export function SmoothCameraController({
 		targetPitchVal.current = waypoint.pitch;
 
 		transitionProgress.current = 0;
-		transitionDuration.current = 1.4;
+		transitionDuration.current = (isCinematic() ? CINEMATIC : DIRECT).glide;
 		isTransitioning.current = true;
 	}, [activeSection, camera.position, scene]);
 
@@ -224,6 +232,18 @@ export function SmoothCameraController({
 			}
 
 			const key = e.key.toLowerCase();
+
+			// Not with a modifier, so that Ctrl+V still pastes
+			if (
+				e.code === "KeyV" &&
+				!e.repeat &&
+				!e.ctrlKey &&
+				!e.metaKey &&
+				!e.altKey
+			) {
+				toggleCinematic();
+				return;
+			}
 
 			// Pressing Escape exits pointer lock (if active) and exits the active section
 			if (e.key === "Escape") {
@@ -402,6 +422,8 @@ export function SmoothCameraController({
 	}, [camera, gl, sensitivity]);
 
 	useFrame((_, delta) => {
+		const feel = isCinematic() ? CINEMATIC : DIRECT;
+
 		// 1. Scripted Waypoint Transition (Cinematic easing curve)
 		if (isTransitioning.current) {
 			transitionProgress.current += delta / transitionDuration.current;
@@ -435,7 +457,7 @@ export function SmoothCameraController({
 		}
 
 		// 2. Smoothly damp camera rotation in place (first-person look around)
-		const rotDamp = Math.min(1, delta * 20);
+		const rotDamp = Math.min(1, delta * feel.look);
 		currentYaw.current = THREE.MathUtils.lerp(
 			currentYaw.current,
 			targetYaw.current,
@@ -486,8 +508,8 @@ export function SmoothCameraController({
 		}
 
 		// 6. Smooth velocity acceleration & damping
-		const targetVelocity = _moveDir.multiplyScalar(speed);
-		const moveDamp = Math.min(1, delta * 12);
+		const targetVelocity = _moveDir.multiplyScalar(speed * feel.speed);
+		const moveDamp = Math.min(1, delta * feel.move);
 		velocity.current.lerp(targetVelocity, moveDamp);
 
 		// 7. Apply 2D movement
