@@ -1,4 +1,4 @@
-import { CAMERA_CONFIG } from "@/constants/global.ts";
+import { CAMERA_CONFIG, INTERACT_RANGE } from "@/constants/global.ts";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { Stats } from "@react-three/drei";
@@ -121,7 +121,7 @@ export function Scene({
 				<ScenePreloader onReady={handleReady} />
 				<LookAtDetector
 					enabled={controlsEnabled}
-					maxDistance={2.5}
+					maxDistance={INTERACT_RANGE}
 					onTargetChange={onLookAtChange}
 				/>
 				{/* First-person camera controller: Look-around in place & WASD 2D walk (No zoom) */}

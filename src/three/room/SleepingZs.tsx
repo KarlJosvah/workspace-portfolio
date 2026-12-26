@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
+import { INTERACT_RANGE } from "@/constants/global.ts";
 
 const COUNT = 4;
 /** Seconds between one Z setting off and the next */
@@ -10,6 +11,9 @@ const RISE_TIME = 2;
 /** Quiet seconds between waves */
 const PAUSE = 3;
 const PERIOD = (COUNT - 1) * STAGGER + RISE_TIME + PAUSE;
+
+const snore = new Audio("/assets/audio/snorlax-sleeping.mp3");
+snore.preload = "auto";
 
 /** A pixel "Z" with a drop shadow, like the letters of the Snorlax dialog */
 function createZTexture(): THREE.CanvasTexture {
@@ -57,7 +61,20 @@ export function SleepingZs({ sleeper }: { sleeper: THREE.Object3D }) {
 
 	const sprites = useRef<(THREE.Sprite | null)[]>([]);
 
-	useFrame(({ clock }) => {
+	const lastWave = useRef(-1);
+
+	useFrame(({ clock, camera }) => {
+		// A snore as each wave sets off, if the player is near enough to hear
+		const wave = Math.floor(clock.elapsedTime / PERIOD);
+		if (wave !== lastWave.current) {
+			lastWave.current = wave;
+			if (camera.position.distanceTo(origin) <= INTERACT_RANGE) {
+				snore.currentTime = 0;
+				// Browsers block sound until the page has been clicked
+				snore.play().catch(() => {});
+			}
+		}
+
 		const time = clock.elapsedTime % PERIOD;
 		sprites.current.forEach((sprite, i) => {
 			if (!sprite) return;
