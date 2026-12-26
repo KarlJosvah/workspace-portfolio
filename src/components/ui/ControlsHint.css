@@ -2,22 +2,43 @@
  * Bottom-right Controls Hint
  * ------------------------------------------------------------*/
 .controls-hint {
+	--tab-width: 40px;
 	position: fixed;
-	right: 1.75rem;
+	right: 0;
 	bottom: 1.75rem;
+	display: flex;
+	padding: 0;
+	background: var(--surface-glass);
+	border: 1px solid var(--border-subtle);
+	border-right: none;
+	font-family: var(--font-hud);
+	font-size: 13px;
+	color: var(--text-muted);
+	cursor: pointer;
+	z-index: 50;
+	user-select: none;
+	transition: transform 0.3s ease;
+}
+
+/* Slides into the screen edge, leaving only the tab */
+.controls-hint.collapsed {
+	transform: translateX(calc(100% - var(--tab-width)));
+}
+
+.controls-tab {
+	width: var(--tab-width);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-right: 1px solid var(--border-subtle);
+}
+
+.controls-list {
 	display: flex;
 	flex-direction: column;
 	align-items: flex-end;
 	gap: 11px;
 	padding: 12px 14px;
-	background: var(--surface-glass);
-	border: 1px solid var(--border-subtle);
-	font-family: var(--font-hud);
-	font-size: 13px;
-	color: var(--text-muted);
-	pointer-events: none;
-	z-index: 50;
-	user-select: none;
 }
 
 .controls-row {

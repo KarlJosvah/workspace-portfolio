@@ -192,7 +192,7 @@ export function WorkSpacePage() {
 			<Header />
 
 			{/* Controls hint */}
-			<ControlsHint />
+			<ControlsHint activeSection={activeSection} />
 
 			{/* Bottom section hotbar */}
 			<Hotbar

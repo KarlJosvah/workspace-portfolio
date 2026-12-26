@@ -7,6 +7,7 @@
 		"mg": "Malagasy"
 	},
 	"controls": {
+		"title": "Fibaikoana",
 		"labels": {"crouch": "Miondrika", "cinematic": "Sinema", "zoom": "Halehibeazo", "walk": "Mandeha", "look": "Mijery", "capture": "Hifehy ny totozy", "fps": "FPS"},
 		"walk": "handehanana",
 		"walkWithHeight": "handehanana (Haavo: {{height}}m)",

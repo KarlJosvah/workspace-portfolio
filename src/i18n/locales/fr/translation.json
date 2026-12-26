@@ -7,6 +7,7 @@
 		"mg": "Malagasy"
 	},
 	"controls": {
+		"title": "Commandes",
 		"labels": {"crouch": "S'accroupir", "cinematic": "Cinématique", "zoom": "Zoom", "walk": "Marcher", "look": "Regarder", "capture": "Capturer la souris", "fps": "FPS"},
 		"walk": "pour marcher",
 		"walkWithHeight": "pour marcher (Hauteur : {{height}}m)",
