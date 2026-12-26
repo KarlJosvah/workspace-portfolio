@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import "@/components/ui/MouseHint.css";
+import "@/components/ui/CenterHint.css";
 
-/** How long the hint stays, matched by the fade in MouseHint.css */
+/** How long the hint stays, matched by the fade in CenterHint.css */
 const DURATION_MS = 3000;
 
 /**
@@ -27,14 +27,14 @@ export function MouseHint() {
 	if (!isVisible) return null;
 
 	return (
-		<div className="mouse-hint" aria-hidden="true">
+		<div className="center-hint mouse-hint" aria-hidden="true">
 			<svg viewBox="0 0 48 68" width="56" height="79">
 				{/* Right button, filled */}
 				<path className="button" d="M24 3C36 3 45 12 45 24V30H24Z" />
 				<rect x="3" y="3" width="42" height="62" rx="21" />
 				<path d="M3 30H45M24 3V30" />
 			</svg>
-			<span className="mouse-hint-label">RMB</span>
+			<span className="center-hint-label">RMB</span>
 		</div>
 	);
 }

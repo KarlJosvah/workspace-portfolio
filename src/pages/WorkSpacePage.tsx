@@ -6,6 +6,7 @@ import Hotbar from "@/sections/Hotbar.tsx";
 import ControlsHint from "@/components/ui/ControlsHint.tsx";
 import GameDialog from "@/components/ui/GameDialog.tsx";
 import MouseHint from "@/components/ui/MouseHint.tsx";
+import EscHint from "@/components/ui/EscHint.tsx";
 import LoadingScreen from "@/components/ui/LoadingScreen.tsx";
 import SectionOverlay from "@/components/ui/overlay/SectionOverlay.tsx";
 import { MenuType } from "@/constants/menuConfig.ts";
@@ -275,6 +276,9 @@ export function WorkSpacePage() {
 
 			{/* Shows how to capture the mouse, just after starting */}
 			{hasStarted && <MouseHint />}
+
+			{/* Shows how to get the cursor back, unless inspecting */}
+			{hasStarted && inspectedItem === null && <EscHint />}
 
 			<LoadingScreen
 				isReady={isSceneReady}
