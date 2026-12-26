@@ -2,7 +2,7 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import Scene from "@/three/Scene.tsx";
 import Header from "@/sections/Header.tsx";
-import SideMenu from "@/sections/SideMenu.tsx";
+import Hotbar from "@/sections/Hotbar.tsx";
 import ControlsHint from "@/components/ui/ControlsHint.tsx";
 import LoadingScreen from "@/components/ui/LoadingScreen.tsx";
 import SectionOverlay from "@/components/ui/overlay/SectionOverlay.tsx";
@@ -154,10 +154,11 @@ export function WorkSpacePage() {
 			{/* Controls hint */}
 			<ControlsHint />
 
-			{/* Right side menu */}
-			<SideMenu
+			{/* Bottom section hotbar */}
+			<Hotbar
 				activeSection={activeSection}
 				onSectionChange={handleSectionChange}
+				shortcutsEnabled={hasStarted && inspectedItem === null}
 			/>
 
 			{/*
@@ -180,13 +181,18 @@ export function WorkSpacePage() {
 			{/* Bottom-center interact prompt HUD */}
 			{hasStarted &&
 				lookAtTarget?.interaction &&
+				// No prompt for the section already being viewed: it would cover it
+				!(
+					lookAtTarget.interaction.action.type === "section" &&
+					lookAtTarget.interaction.action.section === activeSection
+				) &&
 				inspectedItem === null && (
 					<div
-						className="interact-hud"
+						className="interact-hud hud-panel hud-cut"
 						role="status"
 						aria-live="polite"
 					>
-						<kbd className="look-at-keycap">E</kbd>
+						<kbd className="hud-key">E</kbd>
 						<span className="interact-hud-prompt">
 							{t(
 								lookAtTarget.interaction.promptKey,
@@ -206,7 +212,7 @@ export function WorkSpacePage() {
 					aria-labelledby="inspect-modal-title"
 				>
 					<div
-						className="inspect-modal-card"
+						className="inspect-modal-card hud-panel hud-cut"
 						onClick={(e) => e.stopPropagation()}
 					>
 						{inspectedItem.subtitle && (
@@ -225,7 +231,7 @@ export function WorkSpacePage() {
 						</p>
 						<button
 							type="button"
-							className="inspect-modal-close"
+							className="inspect-modal-close hud-cut"
 							onClick={handleCloseInspect}
 						>
 							{t("interactions.closeModal")}
@@ -236,7 +242,10 @@ export function WorkSpacePage() {
 
 			{/* Center look-at reticle dot */}
 			{hasStarted && inspectedItem === null && (
-				<div className="center-reticle" aria-hidden="true" />
+				<div
+					className={`center-reticle ${lookAtTarget?.interaction ? "interactable" : ""}`}
+					aria-hidden="true"
+				/>
 			)}
 
 			<LoadingScreen

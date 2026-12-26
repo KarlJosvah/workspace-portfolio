@@ -36,44 +36,44 @@ export function FeaturedProjectsSection() {
 				{t("sections.featuredProjects.subtitle")}
 			</p>
 
-			<div className="text-overlay-list">
-				{PROJECTS.map((project) => (
-					<div key={project.id} className="text-group-item">
-						<div className="text-item-header">
-							<h3 className="text-group-heading">
-								{project.title}
-							</h3>
-							<div className="text-item-links">
-								{project.demoUrl && (
-									<a
-										href={project.demoUrl}
-										target="_blank"
-										rel="noopener noreferrer"
-										className="text-link-sm"
-									>
-										{t(
-											"sections.featuredProjects.viewDemo"
-										)}{" "}
-										↗
-									</a>
-								)}
-								{project.sourceUrl && (
-									<a
-										href={project.sourceUrl}
-										target="_blank"
-										rel="noopener noreferrer"
-										className="text-link-sm"
-									>
-										{t(
-											"sections.featuredProjects.sourceCode"
-										)}{" "}
-										↗
-									</a>
-								)}
-							</div>
-						</div>
+			<div className="text-overlay-list card-row">
+				{PROJECTS.map((project, index) => (
+					<div key={project.id} className="text-group-item hud-cut">
+						<span className="card-kicker">
+							{t("sections.featuredProjects.quest")}{" "}
+							{String(index + 1).padStart(2, "0")}
+						</span>
+						<h3 className="text-group-heading">{project.title}</h3>
 						<p className="text-group-body">{project.desc}</p>
-						<p className="text-meta-text">{project.stack}</p>
+						<div className="card-tags">
+							{project.stack.split(" · ").map((tag) => (
+								<span key={tag} className="card-tag">
+									{tag}
+								</span>
+							))}
+						</div>
+						<div className="text-item-links">
+							{project.demoUrl && (
+								<a
+									href={project.demoUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									className="text-link-sm"
+								>
+									{t("sections.featuredProjects.viewDemo")} ↗
+								</a>
+							)}
+							{project.sourceUrl && (
+								<a
+									href={project.sourceUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									className="text-link-sm"
+								>
+									{t("sections.featuredProjects.sourceCode")} ↗
+								</a>
+							)}
+						</div>
 					</div>
 				))}
 			</div>

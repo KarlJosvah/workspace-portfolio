@@ -6,24 +6,26 @@
 	--palette-3: #0d47a1; /* Deep Navy Blue */
 	--palette-4: #ffffff; /* Pure White */
 
-	/* Inverted & tweaked 3D workspace theme tokens */
-	--bg-canvas: #060b14;
-	--bg-surface: #0a1628;
-	--surface-glass: rgba(13, 71, 161, 0.3);
-	--surface-glass-hover: rgba(13, 71, 161, 0.55);
-	--surface-glass-active: rgba(33, 150, 243, 0.28);
+	/* Game HUD theme */
+	--bg-canvas: #0b0e17;
+	--bg-surface: #101422;
+	--surface-glass: rgba(16, 20, 34, 0.88);
+	--surface-card: #1a2034;
+	--surface-card-hover: #262d48;
 
-	--border-subtle: rgba(144, 202, 249, 0.2);
-	--border-hover: rgba(144, 202, 249, 0.5);
-	--border-active: #2196f3;
-	--border-glow: rgba(33, 150, 243, 0.45);
+	--border-subtle: rgba(255, 255, 255, 0.12);
+	--border-strong: #3b4568;
 
-	--text-main: #ffffff;
-	--text-secondary: #e3f2fd;
-	--text-muted: #90caf9;
-	--accent-primary: #2196f3;
-	--accent-glow: rgba(33, 150, 243, 0.5);
+	--text-main: #eef2ff;
+	--text-secondary: #c4cbe0;
+	--text-muted: #aab3cf;
+	--accent-primary: #ffcb47;
+	--accent-ink: #17130a;
+	--accent-glow: rgba(255, 203, 71, 0.45);
+	--accent-info: #5ee6c8;
+	--accent-online: #6ee7a0;
 
+	--font-hud: Bahnschrift, "Segoe UI", system-ui, sans-serif;
 	--font-sans:
 		system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
 		sans-serif;
@@ -59,4 +61,37 @@ button {
 	border: none;
 	background: none;
 	cursor: pointer;
+}
+
+/* ── Shared HUD pieces ───────────────────────────────────── */
+.hud-panel {
+	background: var(--surface-glass);
+	border: 1px solid var(--border-subtle);
+}
+
+.hud-cut {
+	clip-path: polygon(
+		14px 0,
+		100% 0,
+		100% calc(100% - 14px),
+		calc(100% - 14px) 100%,
+		0 100%,
+		0 14px
+	);
+}
+
+.hud-key {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 26px;
+	height: 23px;
+	padding: 0 6px;
+	border-radius: 4px;
+	background: var(--text-main);
+	color: #10131f;
+	font-family: var(--font-hud);
+	font-size: 12px;
+	font-weight: 700;
+	box-shadow: 0 3px 0 #8b93ad;
 }

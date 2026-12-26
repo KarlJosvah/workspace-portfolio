@@ -1,115 +1,138 @@
 /* =============================================================
- * Minimalist Editorial Text Overlay
- *
- * Positioned on the left, vertically centered.
- * No solid background, no card container, no border box, no shadows.
- * Only a thin vertical border-left accent line (like in design mock).
- * Root has pointer-events: none so 3D scene (WASD, drag to look)
- * remains 100% interactive. Interactive links/buttons opt in.
+ * Section content. Hero and Skills float over the 3D scene;
+ * the other sections reuse these classes on the monitor screens.
+ * Root has pointer-events: none so the scene (WASD, drag to look)
+ * stays interactive. Links and buttons opt back in.
  * ============================================================*/
 .section-overlay {
 	position: fixed;
 	inset: 0;
 	pointer-events: none;
-	z-index: 150;
+	/* Below the header and HUD so the hero shade never dims them */
+	z-index: 40;
 }
 
 .section-overlay-inner {
 	position: absolute;
-	left: clamp(2.5rem, 6vw, 6rem);
+	left: clamp(1.25rem, 4.5vw, 5rem);
 	top: 50%;
 	transform: translateY(-50%);
-	max-width: min(540px, 80vw);
-	max-height: 82vh;
+	max-width: min(640px, calc(100vw - 2.5rem));
+	max-height: calc(100vh - 14rem);
 	overflow-y: auto;
-	pointer-events: none;
 	scrollbar-width: none;
-	-ms-overflow-style: none;
-}
-
-.section-overlay-inner::-webkit-scrollbar {
-	display: none;
 }
 
 .text-overlay-content {
-	border-left: 2px solid rgba(255, 255, 255, 0.35);
-	padding: 0.5rem 0 0.5rem 1.75rem;
 	display: flex;
 	flex-direction: column;
-	gap: 1.15rem;
-	text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8);
-	pointer-events: none;
+	gap: 1rem;
+	color: var(--text-main);
 }
 
 .text-overlay-title {
-	font-size: clamp(2rem, 3.2vw, 2.75rem);
-	font-weight: 700;
-	color: #ffffff;
-	line-height: 1.12;
-	letter-spacing: -0.025em;
-	margin: 0;
+	font-family: var(--font-hud);
+	font-size: clamp(1.8rem, 2.4vw, 2.1rem);
+	line-height: 1.08;
+	text-transform: uppercase;
 }
 
-.text-overlay-subtitle {
-	font-size: 1.05rem;
-	font-weight: 500;
-	color: var(--palette-1, #90caf9);
-	line-height: 1.45;
-	margin: 0;
-}
-
+.text-overlay-subtitle,
 .text-overlay-body {
 	font-size: 0.98rem;
-	line-height: 1.68;
-	color: rgba(255, 255, 255, 0.88);
-	margin: 0;
+	line-height: 1.65;
+	color: var(--text-secondary);
+}
+
+/* ── Hero ─────────────────────────────────────────────────── */
+.hero-content {
+	gap: 1.25rem;
+	max-width: 560px;
+	text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+}
+
+/* Soft shade so the hero stays readable over bright parts of the room.
+ * It sits on the overlay root: inside the scrolling wrapper it gets clipped. */
+.section-overlay:has(.hero-content)::before {
+	content: "";
+	position: absolute;
+	inset: 0 auto 0 0;
+	width: min(65rem, 100%);
+	background: linear-gradient(90deg, rgba(6, 9, 16, 0.82) 35%, transparent);
+}
+
+.hero-role {
+	font-family: var(--font-hud);
+	font-size: 15px;
+	font-weight: 400;
+	text-transform: uppercase;
+	letter-spacing: 0.14em;
+	color: var(--accent-primary);
+}
+
+.hero-content .text-overlay-title {
+	font-size: clamp(2rem, 3.4vw, 2.9rem);
+}
+
+.hero-rule {
+	width: 80px;
+	height: 5px;
+	background: var(--accent-primary);
+}
+
+.hero-content .text-overlay-body {
+	font-size: 1.1rem;
 }
 
 .text-overlay-actions {
 	display: flex;
-	gap: 1.5rem;
-	align-items: center;
-	margin-top: 0.25rem;
+	flex-wrap: wrap;
+	gap: 14px;
+	margin-top: 0.75rem;
 }
 
-.text-link {
+.text-overlay-actions .text-link {
 	pointer-events: auto;
-	font-size: 0.92rem;
-	font-weight: 600;
-	color: #90caf9;
+	padding: 14px 28px;
+	background: var(--accent-primary);
+	color: var(--accent-ink);
+	font-family: var(--font-hud);
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.14em;
 	text-decoration: none;
-	transition:
-		color 0.18s ease,
-		transform 0.18s ease;
-	display: inline-flex;
-	align-items: center;
-	gap: 0.35rem;
+	text-shadow: none;
 }
 
-.text-link:hover {
-	color: #ffffff;
-	transform: translateX(2px);
+.text-overlay-actions .text-link.secondary {
+	background: var(--surface-glass);
+	color: var(--text-main);
+	font-weight: 400;
 }
 
-.text-link.secondary {
-	color: rgba(255, 255, 255, 0.7);
-}
-
-.text-link.secondary:hover {
-	color: #ffffff;
+/* ── Lists & cards ────────────────────────────────────────── */
+.skills-content {
+	padding: 1.75rem 2rem 2rem;
 }
 
 .text-overlay-list {
 	display: flex;
 	flex-direction: column;
-	gap: 1rem;
-	margin-top: 0.25rem;
+	gap: 0.75rem;
 }
 
 .text-group-item {
 	display: flex;
 	flex-direction: column;
-	gap: 0.3rem;
+	gap: 0.5rem;
+	padding: 1rem 1.25rem;
+	background: var(--surface-card);
+	border-top: 3px solid var(--border-strong);
+}
+
+.text-group-item:hover {
+	background: var(--surface-card-hover);
+	border-top-color: var(--accent-primary);
 }
 
 .text-item-header {
@@ -119,144 +142,132 @@
 	gap: 1rem;
 }
 
-.text-group-heading {
-	font-size: 1.02rem;
-	font-weight: 600;
-	color: #ffffff;
-	margin: 0;
-}
-
+.text-group-heading,
 .text-group-heading-link {
-	font-size: 1.02rem;
-	font-weight: 600;
-	color: #90caf9;
-	text-decoration: none;
-	pointer-events: auto;
-	transition: color 0.18s ease;
-}
-
-.text-group-heading-link:hover {
-	color: #ffffff;
-	text-decoration: underline;
+	font-family: var(--font-hud);
+	font-size: 1.15rem;
+	font-weight: 400;
+	color: var(--text-main);
 }
 
 .text-group-body {
 	font-size: 0.9rem;
 	line-height: 1.55;
-	color: rgba(255, 255, 255, 0.82);
-	margin: 0;
+	color: var(--text-secondary);
 }
 
-.text-meta-text {
+.text-meta-text,
+.text-company-label,
+.card-kicker {
+	font-family: var(--font-hud);
 	font-size: 0.82rem;
-	font-family: var(--font-mono);
-	color: rgba(144, 202, 249, 0.85);
-	margin: 0;
+	color: var(--text-muted);
 }
 
-.text-link-sm {
-	pointer-events: auto;
-	font-size: 0.82rem;
-	font-weight: 500;
-	color: #90caf9;
-	text-decoration: none;
-	transition: color 0.18s ease;
+.card-kicker {
+	text-transform: uppercase;
+	letter-spacing: 0.14em;
 }
 
-.text-link-sm:hover {
-	color: #ffffff;
+.text-company-label {
+	color: var(--accent-info);
+}
+
+.card-row {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+}
+
+.card-grid {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+}
+
+.card-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.card-tag {
+	padding: 3px 9px;
+	border: 1px solid var(--border-strong);
+	font-family: var(--font-hud);
+	font-size: 12px;
 }
 
 .text-item-links {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 0.75rem;
-	align-items: center;
+	margin-top: auto;
+	padding-top: 0.5rem;
 }
 
-.text-company-label {
-	font-size: 0.84rem;
-	font-weight: 500;
-	color: #90caf9;
-	margin: 0;
+.text-link-sm,
+.text-group-heading-link,
+.text-email-link,
+.text-social-link,
+.text-contact-actions .text-link,
+.text-inline-btn {
+	pointer-events: auto;
+	text-decoration: none;
 }
 
+.text-link-sm,
+.text-social-link,
+.text-contact-actions .text-link,
+.text-email-link {
+	font-family: var(--font-hud);
+	color: var(--accent-primary);
+}
+
+.text-link-sm {
+	font-size: 0.82rem;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+}
+
+.text-link-sm:hover,
+.text-group-heading-link:hover,
+.text-social-link:hover,
+.text-contact-actions .text-link:hover,
+.text-email-link:hover {
+	text-decoration: underline;
+}
+
+/* ── Contact ──────────────────────────────────────────────── */
 .text-contact-block {
 	display: flex;
 	flex-direction: column;
 	gap: 1.1rem;
-	margin-top: 0.25rem;
 }
 
-.text-contact-email-line {
+.text-contact-email-line,
+.text-social-links {
 	display: flex;
-	align-items: center;
-	gap: 0.85rem;
 	flex-wrap: wrap;
+	align-items: center;
+	gap: 1.25rem;
 }
 
 .text-email-link {
-	pointer-events: auto;
-	font-family: var(--font-mono);
-	font-size: 0.95rem;
-	font-weight: 600;
-	color: #90caf9;
-	text-decoration: none;
-	transition: color 0.18s ease;
-}
-
-.text-email-link:hover {
-	color: #ffffff;
-	text-decoration: underline;
+	font-size: 1.1rem;
 }
 
 .text-inline-btn {
-	pointer-events: auto;
-	background: none;
-	border: none;
-	cursor: pointer;
-	color: rgba(255, 255, 255, 0.7);
-	font-family: var(--font-mono);
-	font-size: 0.82rem;
-	padding: 0;
-	transition: color 0.18s ease;
+	color: var(--text-muted);
+	font-family: var(--font-hud);
+	font-size: 0.85rem;
 }
 
 .text-inline-btn:hover {
-	color: #ffffff;
-}
-
-.text-contact-actions {
-	display: flex;
-	align-items: center;
-}
-
-.text-social-links {
-	display: flex;
-	gap: 1.25rem;
-	flex-wrap: wrap;
-	margin-top: 0.25rem;
-}
-
-.text-social-link {
-	pointer-events: auto;
-	font-size: 0.9rem;
-	font-weight: 500;
-	color: #90caf9;
-	text-decoration: none;
-	transition: color 0.18s ease;
-}
-
-.text-social-link:hover {
-	color: #ffffff;
-	text-decoration: underline;
+	color: var(--text-main);
 }
 
 @media (max-width: 768px) {
-	.section-overlay-inner {
-		left: 1.25rem;
-		max-width: calc(100vw - 4.5rem);
-	}
-	.text-overlay-content {
-		padding-left: 1.25rem;
+	.card-row,
+	.card-grid {
+		grid-template-columns: 1fr;
 	}
 }

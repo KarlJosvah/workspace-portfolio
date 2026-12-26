@@ -3,123 +3,75 @@
  * ------------------------------------------------------------*/
 .workspace-header {
 	position: fixed;
-	top: 1.25rem;
-	left: 1.5rem;
-	right: 1.5rem;
+	top: 1.5rem;
+	left: 1.75rem;
+	right: 1.75rem;
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
+	gap: 1rem;
 	pointer-events: none;
 	z-index: 50;
+	font-family: var(--font-hud);
 }
 
 .brand-badge {
 	pointer-events: auto;
 	display: inline-flex;
 	align-items: center;
-	gap: 10px;
-	padding: 8px 16px;
-	background: var(--surface-glass);
-	border: 1px solid var(--border-subtle);
-	backdrop-filter: blur(14px);
-	-webkit-backdrop-filter: blur(14px);
-	border-radius: 9999px;
-	box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+	gap: 14px;
+	padding: 10px 22px;
 }
 
 .brand-dot {
-	width: 8px;
-	height: 8px;
+	width: 10px;
+	height: 10px;
 	border-radius: 50%;
-	background-color: var(--accent-primary);
-	box-shadow: 0 0 10px var(--accent-primary);
+	background: var(--accent-online);
 }
 
 .brand-title {
 	font-size: 14px;
-	font-weight: 600;
-	letter-spacing: 0.5px;
-	color: var(--text-secondary);
+	text-transform: uppercase;
+	letter-spacing: 0.14em;
+	color: var(--text-main);
 }
 
-.lang-switch-wrapper {
+.brand-status {
+	font-size: 13px;
+	color: var(--accent-online);
+}
+
+.lang-switch {
 	pointer-events: auto;
 	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	background: var(--surface-glass);
-	border: 1px solid var(--border-subtle);
-	backdrop-filter: blur(14px);
-	-webkit-backdrop-filter: blur(14px);
-	border-radius: 9999px;
-	padding: 4px 6px;
-	box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
-	margin-right: 50px; /* leaves room for side menu if needed */
-}
-
-.lang-toggle-btn {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	font-size: 13px;
-	font-weight: 500;
-	color: var(--text-secondary);
-	padding: 4px 10px;
-	border-radius: 9999px;
-	transition: all 0.2s ease;
-}
-
-.lang-flag-toggle {
-	width: 20px;
-	height: 20px;
-	object-fit: contain;
-	flex-shrink: 0;
-	display: inline-block;
-	filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
-}
-
-.lang-current-label {
-	line-height: 1;
-}
-
-.lang-toggle-btn:hover {
-	color: var(--text-main);
-	background: rgba(144, 202, 249, 0.15);
-}
-
-.lang-options {
-	display: inline-flex;
-	gap: 3px;
-	border-left: 1px solid var(--border-subtle);
-	padding-left: 6px;
+	gap: 2px;
+	padding: 4px;
 }
 
 .lang-option-btn {
-	font-size: 11px;
-	font-family: var(--font-mono);
-	font-weight: 600;
-	padding: 3px 7px;
-	border-radius: 9999px;
-	color: var(--text-muted);
-	border: 1px solid transparent;
-	transition: all 0.2s ease;
+	font-family: var(--font-hud);
+	font-size: 13px;
+	padding: 5px 12px;
+	color: var(--text-main);
 }
 
 .lang-option-btn:hover {
-	color: var(--text-main);
-	background: rgba(144, 202, 249, 0.15);
+	background: var(--surface-card-hover);
 }
 
 .lang-option-btn.active {
 	background: var(--accent-primary);
-	color: #ffffff;
-	border-color: var(--accent-primary);
-	box-shadow: 0 0 10px var(--accent-glow);
+	color: var(--accent-ink);
 }
 
 @media (max-width: 768px) {
 	.workspace-header {
-		left: 1rem;
-		right: 1rem;
+		left: 0.75rem;
+		right: 0.75rem;
+	}
+
+	.brand-status {
+		display: none;
 	}
 }

@@ -7,6 +7,7 @@
 		"mg": "Malagasy"
 	},
 	"controls": {
+		"labels": {"walk": "Marcher", "look": "Regarder", "capture": "Capturer la souris", "fps": "FPS"},
 		"walk": "pour marcher",
 		"walkWithHeight": "pour marcher (Hauteur : {{height}}m)",
 		"look": "Glisser pour regarder autour",
@@ -25,26 +26,32 @@
 	},
 	"menu": {
 		"hero": {
+			"short": "Accueil",
 			"label": "Accueil",
 			"description": "Présentation du développeur & biographie"
 		},
 		"technicalSkills": {
+			"short": "Compétences",
 			"label": "Compétences Techniques",
 			"description": "Expertises clés & technologies"
 		},
 		"featuredProjects": {
+			"short": "Projets",
 			"label": "Projets Phares",
 			"description": "Sélection de réalisations & démos live"
 		},
 		"recommendedProjects": {
+			"short": "Favoris",
 			"label": "Projets Recommandés",
 			"description": "Contributions open source & bibliothèques"
 		},
 		"professionalExperiences": {
+			"short": "Parcours",
 			"label": "Expériences Pro",
 			"description": "Parcours professionnel & étapes clés"
 		},
 		"contact": {
+			"short": "Contact",
 			"label": "Contact",
 			"description": "Prise de contact & CV"
 		}
@@ -70,6 +77,7 @@
 			}
 		},
 		"featuredProjects": {
+			"quest": "Quête",
 			"title": "Projets Phares",
 			"subtitle": "Sélection de projets d'ingénierie logicielle et d'expériences 3D interactives de la conception à la production.",
 			"viewDemo": "Aperçu en Direct",

@@ -7,6 +7,7 @@
 		"mg": "Malagasy"
 	},
 	"controls": {
+		"labels": {"walk": "Mandeha", "look": "Mijery", "capture": "Hifehy ny totozy", "fps": "FPS"},
 		"walk": "handehanana",
 		"walkWithHeight": "handehanana (Haavo: {{height}}m)",
 		"look": "Tariho mba hijery manodidina",
@@ -25,26 +26,32 @@
 	},
 	"menu": {
 		"hero": {
+			"short": "Fandraisana",
 			"label": "Fandraisana",
 			"description": "Fampahafantarana ny mpamorona & tantara fohy"
 		},
 		"technicalSkills": {
+			"short": "Fahaizana",
 			"label": "Fahaiza-manao",
 			"description": "Ireo fahaizana ara-teknika & fitaovana"
 		},
 		"featuredProjects": {
+			"short": "Tetikasa",
 			"label": "Tetikasa Nisongadina",
 			"description": "Ireo asa voafantina & fampisehoana mivantana"
 		},
 		"recommendedProjects": {
+			"short": "Safidy",
 			"label": "Tetikasa Naroso",
 			"description": "Fandraisana anjara open-source & fitaovana"
 		},
 		"professionalExperiences": {
+			"short": "Asa",
 			"label": "Traikefa Ara-kasa",
 			"description": "Lalana nodiavina & dingana lehibe"
 		},
 		"contact": {
+			"short": "Fifandraisana",
 			"label": "Fifandraisana",
 			"description": "Mifandraisa & maka ny CV"
 		}
@@ -70,6 +77,7 @@
 			}
 		},
 		"featuredProjects": {
+			"quest": "Iraka",
 			"title": "Tetikasa Nisongadina",
 			"subtitle": "Ireo tetikasa rindrambaiko sy asa 3D ifanakalozana natsangana hatramin'ny voalohany.",
 			"viewDemo": "Hijery Mivantana",

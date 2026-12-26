@@ -15,7 +15,7 @@ export interface MonitorScreenProps {
 	screenHeight?: number;
 	/** Offset in meters along the face normal to prevent z-fighting with the 3D screen mesh. Default is 0.003 (3mm). */
 	normalOffset?: number;
-	/** Drei Html zIndexRange. Default is [20, 0] so HUD overlays (SideMenu, Header) stay above the 3D terminal. */
+	/** Drei Html zIndexRange. Default is [20, 0] so HUD overlays (Hotbar, Header) stay above the 3D terminal. */
 	zIndexRange?: [number, number];
 	onClose?: () => void;
 }
@@ -139,23 +139,20 @@ export function MonitorScreen({
 			className="monitor-html-host"
 		>
 			<div
-				className="monitor-screen-container"
+				// Portrait screens are viewed small, so their content is enlarged
+				className={`monitor-screen-container ${finalScreenHeight > 1024 ? "portrait" : ""}`}
 				style={{ height: `${finalScreenHeight}px` }}
 			>
 				<div className="monitor-screen-header">
-					<div className="monitor-screen-dots">
-						<span
-							className="monitor-screen-dot red"
-							role="button"
-							tabIndex={0}
-							onClick={onClose}
-							title="Close (Esc)"
-							style={{ cursor: onClose ? "pointer" : "default" }}
-						/>
-						<span className="monitor-screen-dot yellow" />
-						<span className="monitor-screen-dot green" />
-					</div>
 					<div className="monitor-screen-tab">{title}</div>
+					<button
+						type="button"
+						className="monitor-screen-close"
+						onClick={onClose}
+						title="Close (Esc)"
+					>
+						<span className="hud-key">✕</span>
+					</button>
 				</div>
 				<div className="monitor-screen-content">{children}</div>
 			</div>

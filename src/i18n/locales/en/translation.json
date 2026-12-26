@@ -7,6 +7,7 @@
 		"mg": "Malagasy"
 	},
 	"controls": {
+		"labels": {"walk": "Walk", "look": "Look", "capture": "Capture mouse", "fps": "FPS"},
 		"walk": "to walk",
 		"walkWithHeight": "to walk (Height: {{height}}m)",
 		"look": "Drag to look around",
@@ -25,26 +26,32 @@
 	},
 	"menu": {
 		"hero": {
+			"short": "Home",
 			"label": "Hero",
 			"description": "Developer introduction & bio"
 		},
 		"technicalSkills": {
+			"short": "Skills",
 			"label": "Technical Skills",
 			"description": "Core proficiencies & tech stack"
 		},
 		"featuredProjects": {
+			"short": "Projects",
 			"label": "Featured Projects",
 			"description": "Selected key works & live demos"
 		},
 		"recommendedProjects": {
+			"short": "Picks",
 			"label": "Recommended Projects",
 			"description": "Open source contributions & libraries"
 		},
 		"professionalExperiences": {
+			"short": "Career",
 			"label": "Professional Experiences",
 			"description": "Career history & milestones"
 		},
 		"contact": {
+			"short": "Contact",
 			"label": "Contact",
 			"description": "Get in touch & resume"
 		}
@@ -70,6 +77,7 @@
 			}
 		},
 		"featuredProjects": {
+			"quest": "Quest",
 			"title": "Featured Projects",
 			"subtitle": "Selected software engineering and interactive 3D projects built from concept to production.",
 			"viewDemo": "Live Preview",

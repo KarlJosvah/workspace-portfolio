@@ -1,0 +1,72 @@
+/* -------------------------------------------------------------
+ * Bottom-center section hotbar
+ * ------------------------------------------------------------*/
+.hotbar {
+	position: fixed;
+	bottom: 1.5rem;
+	left: 50%;
+	transform: translateX(-50%);
+	display: flex;
+	gap: 6px;
+	z-index: 100;
+	font-family: var(--font-hud);
+}
+
+.hotbar-slot {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	width: 100px;
+	height: 80px;
+	color: var(--text-muted);
+	font-family: inherit;
+	transition: transform 0.18s ease;
+}
+
+.hotbar-slot:hover {
+	color: var(--text-main);
+	transform: translateY(-4px);
+}
+
+.hotbar-slot.active {
+	background: var(--accent-primary);
+	border-color: var(--accent-primary);
+	color: var(--accent-ink);
+	transform: translateY(-10px);
+}
+
+.hotbar-number {
+	position: absolute;
+	top: 5px;
+	left: 8px;
+	font-size: 11px;
+	opacity: 0.65;
+}
+
+.hotbar-icon {
+	font-size: 23px;
+	line-height: 1;
+}
+
+.hotbar-label {
+	font-size: 13px;
+}
+
+@media (max-width: 720px) {
+	.hotbar {
+		gap: 3px;
+		bottom: 0.75rem;
+	}
+
+	.hotbar-slot {
+		width: 15vw;
+		height: 56px;
+	}
+
+	.hotbar-label {
+		display: none;
+	}
+}

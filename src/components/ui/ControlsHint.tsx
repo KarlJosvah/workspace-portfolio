@@ -1,36 +1,28 @@
 import { useTranslation } from "react-i18next";
 import "@/components/ui/ControlsHint.css";
 
-interface ControlsHintProps {
-	playerHeight?: number;
-}
+const CONTROLS = [
+	{ id: "walk", keys: ["W", "A", "S", "D"] },
+	{ id: "look", keys: ["Drag"] },
+	{ id: "capture", keys: ["RMB"] },
+	{ id: "fps", keys: ["F"] },
+];
 
-export function ControlsHint({ playerHeight = 1.75 }: ControlsHintProps) {
+export function ControlsHint() {
 	const { t } = useTranslation();
 
 	return (
 		<div className="controls-hint" aria-hidden="true">
-			<span className="controls-key">W</span>
-			<span className="controls-key">A</span>
-			<span className="controls-key">S</span>
-			<span className="controls-key">D</span>
-			<span className="controls-separator">/</span>
-			<span className="controls-key">
-				{t("controls.keys.arrows", "Arrows")}
-			</span>
-			<span className="controls-desc">
-				{t("controls.walkWithHeight", {
-					height: playerHeight,
-					defaultValue: `to walk (Height: ${playerHeight}m)`,
-				})}
-			</span>
-			<span className="controls-dot">•</span>
-			<span className="controls-desc">
-				{t("controls.look", "Drag to look around")}
-			</span>
-			<span className="controls-dot">•</span>
-			<span className="controls-key">F</span>
-			<span className="controls-desc">{t("controls.fps", "FPS")}</span>
+			{CONTROLS.map((control) => (
+				<div key={control.id} className="controls-row">
+					<span>{t(`controls.labels.${control.id}`)}</span>
+					{control.keys.map((key) => (
+						<span key={key} className="hud-key">
+							{key}
+						</span>
+					))}
+				</div>
+			))}
 		</div>
 	);
 }

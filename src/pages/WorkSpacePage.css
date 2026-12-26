@@ -39,7 +39,7 @@
 }
 
 /* -------------------------------------------------------------
- * Center Look-At Reticle Dot
+ * Center Look-At Reticle (a diamond when something is usable)
  * ------------------------------------------------------------*/
 .center-reticle {
 	position: fixed;
@@ -55,77 +55,60 @@
 	z-index: 50;
 }
 
+.center-reticle.interactable {
+	width: 13px;
+	height: 13px;
+	border-radius: 0;
+	background: transparent;
+	border: 2px solid var(--accent-primary);
+	transform: translate(-50%, -50%) rotate(45deg);
+}
+
 /* -------------------------------------------------------------
- * Top-Center Look-At HUD & Bottom-Center Interact HUD
+ * Look-At name (top) & Interact prompt (beside the reticle)
  * ------------------------------------------------------------*/
 .look-at-hud {
 	position: fixed;
-	top: 1.25rem;
+	top: 5.25rem;
 	left: 50%;
 	transform: translateX(-50%);
 	z-index: 50;
 	pointer-events: none;
-	display: inline-flex;
-	align-items: center;
-	padding: 8px 18px;
-	background: var(--surface-glass);
-	border: 1px solid var(--border-subtle);
-	backdrop-filter: blur(14px);
-	-webkit-backdrop-filter: blur(14px);
-	border-radius: 9999px;
-	box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+	font-family: var(--font-hud);
+	font-size: 14px;
+	text-transform: uppercase;
+	letter-spacing: 0.14em;
+	white-space: nowrap;
+	color: var(--text-main);
+	text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
 }
 
-.look-at-hud-label {
-	font-family: var(--font-mono);
-	font-size: 13px;
-	font-weight: 600;
-	letter-spacing: 0.04em;
-	color: var(--text-main);
-	white-space: nowrap;
+.look-at-hud::before,
+.look-at-hud::after {
+	content: "◆";
+	margin: 0 10px;
+	font-size: 10px;
+	color: var(--accent-primary);
 }
 
 .interact-hud {
 	position: fixed;
-	bottom: 1.5rem;
-	left: 50%;
-	transform: translateX(-50%);
+	top: 50%;
+	left: calc(50% + 36px);
+	transform: translateY(-50%);
 	z-index: 50;
 	pointer-events: none;
 	display: inline-flex;
 	align-items: center;
-	gap: 8px;
-	padding: 8px 18px;
-	background: var(--surface-glass);
-	border: 1px solid var(--border-subtle);
-	backdrop-filter: blur(14px);
-	-webkit-backdrop-filter: blur(14px);
-	border-radius: 9999px;
-	box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+	gap: 12px;
+	padding: 12px 20px;
 }
 
 .interact-hud-prompt {
-	font-family: var(--font-sans);
-	font-size: 13px;
-	font-weight: 600;
-	color: var(--text-secondary);
+	font-family: var(--font-hud);
+	font-size: 16px;
+	color: var(--text-main);
 	white-space: nowrap;
-}
-
-.look-at-keycap {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	min-width: 20px;
-	height: 20px;
-	padding: 0 5px;
-	border-radius: 4px;
-	background: var(--accent-primary);
-	color: #ffffff;
-	font-family: var(--font-mono);
-	font-size: 11px;
-	font-weight: 700;
-	box-shadow: 0 0 8px var(--accent-glow);
 }
 
 /* -------------------------------------------------------------
@@ -135,63 +118,56 @@
 	position: fixed;
 	inset: 0;
 	z-index: 120;
-	display: grid;
-	place-items: center;
-	padding: 1.5rem;
-	background: rgba(6, 11, 20, 0.55);
-	backdrop-filter: blur(6px);
-	-webkit-backdrop-filter: blur(6px);
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	padding: 1.5rem 1.5rem 9rem;
+	background: rgba(6, 9, 16, 0.4);
 }
 
 .inspect-modal-card {
 	width: 100%;
-	max-width: 26rem;
-	padding: 1.5rem 1.75rem;
-	background: rgba(10, 22, 40, 0.88);
-	border: 1px solid var(--border-hover);
-	border-radius: 16px;
-	box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+	max-width: 37.5rem;
+	padding: 1.6rem 2.1rem;
+	border-top: 4px solid var(--accent-info);
 	display: flex;
 	flex-direction: column;
+	align-items: center;
 	gap: 0.65rem;
+	text-align: center;
 }
 
 .inspect-modal-subtitle {
-	font-family: var(--font-mono);
-	font-size: 11px;
-	font-weight: 600;
+	font-family: var(--font-hud);
+	font-size: 12px;
 	text-transform: uppercase;
-	letter-spacing: 0.1em;
-	color: var(--text-muted);
+	letter-spacing: 0.14em;
+	color: var(--accent-info);
 }
 
 .inspect-modal-title {
-	font-size: 1.25rem;
-	font-weight: 700;
+	font-family: var(--font-hud);
+	font-size: 1.85rem;
+	text-transform: uppercase;
 	color: var(--text-main);
 }
 
 .inspect-modal-description {
-	font-size: 0.92rem;
-	line-height: 1.55;
+	font-size: 1rem;
+	line-height: 1.6;
 	color: var(--text-secondary);
 	margin-bottom: 0.5rem;
 }
 
 .inspect-modal-close {
-	align-self: flex-end;
-	padding: 6px 14px;
-	border-radius: 9999px;
-	background: var(--surface-glass);
-	border: 1px solid var(--border-subtle);
-	color: var(--text-secondary);
-	font-size: 12px;
-	font-weight: 600;
-	transition: all 0.2s ease;
+	padding: 8px 22px;
+	background: var(--surface-card);
+	color: var(--text-main);
+	font-family: var(--font-hud);
+	font-size: 13px;
 }
 
 .inspect-modal-close:hover {
-	color: var(--text-main);
-	border-color: var(--border-hover);
-	background: var(--surface-glass-hover);
+	background: var(--accent-primary);
+	color: var(--accent-ink);
 }

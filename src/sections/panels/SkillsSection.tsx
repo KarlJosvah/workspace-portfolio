@@ -27,7 +27,7 @@ export function SkillsSection() {
 	const { t } = useTranslation();
 
 	return (
-		<div className="text-overlay-content">
+		<div className="text-overlay-content skills-content hud-panel hud-cut">
 			<h1 className="text-overlay-title">
 				{t("sections.skills.title")}.
 			</h1>
@@ -37,7 +37,7 @@ export function SkillsSection() {
 
 			<div className="text-overlay-list">
 				{SKILL_GROUPS.map((group) => (
-					<div key={group.key} className="text-group-item">
+					<div key={group.key} className="text-group-item hud-cut">
 						<h3 className="text-group-heading">
 							{t(group.i18nKey)}
 						</h3>

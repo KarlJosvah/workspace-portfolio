@@ -38,7 +38,7 @@ export function ExperiencesSection() {
 
 			<div className="text-overlay-list">
 				{EXPERIENCES.map((exp) => (
-					<div key={exp.id} className="text-group-item">
+					<div key={exp.id} className="text-group-item hud-cut">
 						<div className="text-item-header">
 							<h3 className="text-group-heading">{exp.role}</h3>
 							<span className="text-meta-text">{exp.period}</span>

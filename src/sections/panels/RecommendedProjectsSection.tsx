@@ -43,9 +43,9 @@ export function RecommendedProjectsSection() {
 				{t("sections.recommendedProjects.subtitle")}
 			</p>
 
-			<div className="text-overlay-list">
+			<div className="text-overlay-list card-grid">
 				{REPOS.map((repo) => (
-					<div key={repo.id} className="text-group-item">
+					<div key={repo.id} className="text-group-item hud-cut">
 						<div className="text-item-header">
 							<a
 								href={repo.url}

@@ -4,13 +4,13 @@
  * Styles are modularized into dedicated stylesheets:
  * - WorkSpacePage.css: Fullscreen canvas & 3D room page layout
  * - Header.css: Brand badge & multi-language switcher
- * - SideMenu.css: Rotated vertical navigation bar & buttons
+ * - Hotbar.css: Bottom section hotbar
  * - ControlsHint.css: Bottom HUD walk/look key hints
  * - SectionOverlay.css: Minimalist editorial text overlays
  * ============================================================*/
 
 @import "@/pages/WorkSpacePage.css";
 @import "@/components/ui/Header.css";
-@import "@/sections/SideMenu.css";
+@import "@/sections/Hotbar.css";
 @import "@/components/ui/ControlsHint.css";
 @import "@/components/ui/overlay/SectionOverlay.css";
