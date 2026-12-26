@@ -38,6 +38,63 @@ interface InteractionGroup {
 	config: Omit<InteractableDefinition, "id" | "grouped"> & { id: string };
 }
 
+/** The eight Kanto gym badges on the fridge, each inspectable on its own */
+const KANTO_BADGES: {
+	name: string;
+	leader: string;
+	city: string;
+	type: string;
+}[] = [
+	{
+		name: "Boulder",
+		leader: "Brock",
+		city: "Pewter City",
+		type: "Rock",
+	},
+	{
+		name: "Cascade",
+		leader: "Misty",
+		city: "Cerulean City",
+		type: "Water",
+	},
+	{
+		name: "Thunder",
+		leader: "Lt. Surge",
+		city: "Vermilion City",
+		type: "Electric",
+	},
+	{
+		name: "Rainbow",
+		leader: "Erika",
+		city: "Celadon City",
+		type: "Grass",
+	},
+	{
+		name: "Soul",
+		leader: "Koga",
+		city: "Fuchsia City",
+		type: "Poison",
+	},
+	{
+		name: "Marsh",
+		leader: "Sabrina",
+		city: "Saffron City",
+		type: "Psychic",
+	},
+	{
+		name: "Volcano",
+		leader: "Blaine",
+		city: "Cinnabar Island",
+		type: "Fire",
+	},
+	{
+		name: "Earth",
+		leader: "Giovanni",
+		city: "Viridian City",
+		type: "Ground",
+	},
+];
+
 /** The seven Gnoses on the chess area shelf, each inspectable on its own */
 const GNOSES: { element: string; nation: string; description: string }[] = [
 	{
@@ -336,20 +393,21 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 			},
 		},
 	},
-	{
-		match: /^Gym\.?Badges/i,
-		config: {
-			id: "kanto-badges",
-			promptKey: "interactions.prompts.kantoBadges",
-			action: {
-				type: "inspect",
-				title: "Kanto League Badges",
-				subtitle: "Fridge Display",
-				description:
-					"All eight Indigo Plateau badges: Boulder, Cascade, Thunder, Rainbow, Soul, Marsh, Volcano, and Earth.",
+	...KANTO_BADGES.map(
+		({ name, leader, city, type }): RegistryEntry => ({
+			match: new RegExp(`^Gym\\.?Badges\\.?Kanto\\.?${name}`, "i"),
+			config: {
+				id: `kanto-badge-${name.toLowerCase()}`,
+				promptKey: `interactions.prompts.kantoBadge${name}`,
+				action: {
+					type: "inspect",
+					title: `${name} Badge`,
+					subtitle: `Kanto League · ${city}`,
+					description: `Awarded by ${leader}, the ${type}-type Gym Leader of ${city}.`,
+				},
 			},
-		},
-	},
+		})
+	),
 	{
 		match: "PS5",
 		config: {
