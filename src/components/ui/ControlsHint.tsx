@@ -5,6 +5,7 @@ const CONTROLS = [
 	{ id: "walk", keys: ["W", "A", "S", "D"] },
 	{ id: "look", keys: ["Drag"] },
 	{ id: "capture", keys: ["RMB"] },
+	{ id: "zoom", keys: ["X", "Scroll"] },
 	{ id: "fps", keys: ["F"] },
 ];
 

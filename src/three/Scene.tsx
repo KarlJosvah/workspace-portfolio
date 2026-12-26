@@ -1,3 +1,4 @@
+import { CAMERA_CONFIG } from "@/constants/global.ts";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { Stats } from "@react-three/drei";
@@ -12,13 +13,6 @@ import {
 import Room from "@/three/Room.tsx";
 import { RoomLighting } from "@/three/lighting/RoomLighting.tsx";
 import { MenuType } from "@/constants/menuConfig.ts";
-
-const CAMERA_CONFIG = {
-	FOV: 45,
-	INITIAL_POSITION: [-0.7, 1.75, 3.8] as [number, number, number],
-	PLAYER_HEIGHT: 1.75,
-	WALK_SPEED: 3.5,
-};
 
 interface SceneProps {
 	activeSection?: MenuType | null;

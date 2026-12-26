@@ -9,6 +9,8 @@ import {
 	computeLookAtRotation,
 	resolveWaypointForSection,
 } from "@/constants/cameraWaypoints.ts";
+import { CAMERA_CONFIG } from "@/constants/global.ts";
+import { useHoldZoom } from "@/three/utils/useHoldZoom.ts";
 import { MODEL_URL, type GLTFResult } from "@/three/utils/roomTypes.ts";
 
 export interface SmoothCameraControllerProps {
@@ -62,6 +64,7 @@ export function SmoothCameraController({
 }: SmoothCameraControllerProps) {
 	const { camera, gl, scene } = useThree();
 	const { nodes } = useGLTF(MODEL_URL) as unknown as GLTFResult;
+	useHoldZoom(enabled);
 
 	const onExitSectionRef = useRef(onExitSection);
 	const activeSectionRef = useRef(activeSection);
@@ -193,7 +196,7 @@ export function SmoothCameraController({
 		isTransitioning.current = true;
 	}, [activeSection, camera.position, scene]);
 
-	// Disable scroll / pinch zoom on the canvas (No zoom allowed)
+	// Block browser scroll / pinch zoom on the canvas (zoom is hold-X only)
 	useEffect(() => {
 		const canvas = gl.domElement;
 		const handleWheel = (e: WheelEvent) => {
@@ -322,9 +325,15 @@ export function SmoothCameraController({
 				targetPitch.current = currentPitch.current;
 			}
 
+			// Turn slower while zoomed in, so the view does not race past
+			const zoomed =
+				camera instanceof THREE.PerspectiveCamera
+					? camera.fov / CAMERA_CONFIG.FOV
+					: 1;
+
 			// Rotate horizontally (yaw) and vertically (pitch)
-			targetYaw.current -= deltaX * sensitivity;
-			targetPitch.current -= deltaY * sensitivity;
+			targetYaw.current -= deltaX * sensitivity * zoomed;
+			targetPitch.current -= deltaY * sensitivity * zoomed;
 
 			// Clamp pitch between -85° and +85° to prevent upside-down flipping
 			const maxPitch = 1.48; // ~85 degrees
@@ -390,7 +399,7 @@ export function SmoothCameraController({
 				document.exitPointerLock?.();
 			}
 		};
-	}, [gl, sensitivity]);
+	}, [camera, gl, sensitivity]);
 
 	useFrame((_, delta) => {
 		// 1. Scripted Waypoint Transition (Cinematic easing curve)

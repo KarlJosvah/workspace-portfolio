@@ -7,7 +7,7 @@
 		"mg": "Malagasy"
 	},
 	"controls": {
-		"labels": {"walk": "Marcher", "look": "Regarder", "capture": "Capturer la souris", "fps": "FPS"},
+		"labels": {"zoom": "Zoom", "walk": "Marcher", "look": "Regarder", "capture": "Capturer la souris", "fps": "FPS"},
 		"walk": "pour marcher",
 		"walkWithHeight": "pour marcher (Hauteur : {{height}}m)",
 		"look": "Glisser pour regarder autour",
