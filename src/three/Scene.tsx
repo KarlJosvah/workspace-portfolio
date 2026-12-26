@@ -10,7 +10,7 @@ import {
 	type LookAtTarget,
 } from "@/three/utils/LookAtDetector.tsx";
 import Room from "@/three/Room.tsx";
-import { RoomLighting } from "@/three/sections/RoomLighting.tsx";
+import { RoomLighting } from "@/three/lighting/RoomLighting.tsx";
 import { MenuType } from "@/constants/menuConfig.ts";
 
 const CAMERA_CONFIG = {

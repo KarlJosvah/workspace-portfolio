@@ -74,7 +74,7 @@ const GNOSES: { element: string; nation: string; description: string }[] = [
 /**
  * Central interaction registry for GLB nodes.
  * Supports exact sanitized node names or RegExp patterns.
- * Component-level `userData.interaction` (via <RoomMesh interaction={...} />)
+ * Component-level `userData.interaction` (as set by room/Drawer.tsx)
  * takes precedence over entries defined here.
  */
 const INTERACTION_REGISTRY: RegistryEntry[] = [
