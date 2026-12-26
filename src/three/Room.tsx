@@ -4,6 +4,7 @@ import type { ThreeElements } from "@react-three/fiber";
 import { createGlowMaterials } from "@/constants/emissionConfig.ts";
 import type { MenuType } from "@/constants/menuConfig.ts";
 import { RoomNode } from "@/three/room/RoomNode.tsx";
+import { SleepingZs } from "@/three/room/SleepingZs.tsx";
 import { useOpenScreens } from "@/three/room/useOpenScreens.ts";
 import { MODEL_URL, type GLTFResult } from "@/three/utils/roomTypes.ts";
 
@@ -29,6 +30,8 @@ export function Room({
 		[materials.Imphezia]
 	);
 
+	const snorlax = scene.getObjectByName("Snorlax");
+
 	return (
 		<group {...props} dispose={null}>
 			{scene.children.map((node) => (
@@ -40,6 +43,7 @@ export function Room({
 					onCloseScreen={closeScreen}
 				/>
 			))}
+			{snorlax && <SleepingZs sleeper={snorlax} />}
 		</group>
 	);
 }
