@@ -1,3 +1,4 @@
+import { PropertyBinding } from "three";
 import { MenuType } from "@/constants/menuConfig.ts";
 
 export type InteractionAction =
@@ -18,11 +19,23 @@ export interface InteractableDefinition {
 	/** Optional interpolation params for `promptKey` */
 	promptParams?: Record<string, string | number>;
 	action: InteractionAction;
+	/** Set for a manual group: its members are outlined and inspected as one */
+	grouped?: boolean;
 }
 
 interface RegistryEntry {
 	match: string | RegExp;
 	config: Omit<InteractableDefinition, "id"> & { id?: string };
+}
+
+/**
+ * Objects that act as one, wherever they sit in the model. Use this when a
+ * set has no parent of its own, or when only some of its pieces belong.
+ */
+interface InteractionGroup {
+	/** Object names exactly as in the model, e.g. "Switch.Tablet" */
+	members: string[];
+	config: Omit<InteractableDefinition, "id" | "grouped"> & { id: string };
 }
 
 /** The seven Gnoses on the chess area shelf, each inspectable on its own */
@@ -60,14 +73,34 @@ const GNOSES: { element: string; nation: string; description: string }[] = [
 	{
 		element: "Pyro",
 		nation: "Natlan",
-		description:
-			"Chess piece of the Pyro Archon, from the nation of war.",
+		description: "Chess piece of the Pyro Archon, from the nation of war.",
 	},
 	{
 		element: "Cryo",
 		nation: "Snezhnaya",
 		description:
 			"Chess piece of the Cryo Archon, the Tsaritsa, who seeks to gather the other Gnoses.",
+	},
+];
+
+const INTERACTION_GROUPS: InteractionGroup[] = [
+	{
+		members: [
+			"Switch.Tablet",
+			"Switch.Joy.Con.Left.001",
+			"Switch.Joy.Con.Right.001",
+		],
+		config: {
+			id: "nintendo-switch",
+			promptKey: "interactions.prompts.nintendoSwitch",
+			action: {
+				type: "inspect",
+				title: "Nintendo Switch Station",
+				subtitle: "Gaming Console Zone",
+				description:
+					"Docked console flanked by spare Joy-Cons and game cartridges.",
+			},
+		},
 	},
 ];
 
@@ -247,8 +280,11 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 		},
 	},
 	{
-		match: "Pacman",
+		// Only the board, which parents Pac-Man and the ghosts: every part then
+		// resolves to it, so the whole set is outlined and inspected
+		match: /^Pacman\.?Board$/i,
 		config: {
+			id: "pacman-set",
 			promptKey: "interactions.prompts.pacman",
 			action: {
 				type: "inspect",
@@ -273,21 +309,19 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 			},
 		},
 	},
-	...GNOSES.map(
-		({ element, nation, description }): RegistryEntry => ({
-			match: new RegExp(`^Gnosis\\.?${element}`, "i"),
-			config: {
-				id: `gnosis-${element.toLowerCase()}`,
-				promptKey: `interactions.prompts.gnosis${element}`,
-				action: {
-					type: "inspect",
-					title: `${element} Gnosis`,
-					subtitle: `Teyvat Artifacts · ${nation}`,
-					description,
-				},
+	...GNOSES.map(({ element, nation, description }): RegistryEntry => ({
+		match: new RegExp(`^Gnosis\\.?${element}`, "i"),
+		config: {
+			id: `gnosis-${element.toLowerCase()}`,
+			promptKey: `interactions.prompts.gnosis${element}`,
+			action: {
+				type: "inspect",
+				title: `${element} Gnosis`,
+				subtitle: `Teyvat Artifacts · ${nation}`,
+				description,
 			},
-		})
-	),
+		},
+	})),
 	{
 		match: /^SAO\.?Crystal/i,
 		config: {
@@ -313,20 +347,6 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 				subtitle: "Fridge Display",
 				description:
 					"All eight Indigo Plateau badges: Boulder, Cascade, Thunder, Rainbow, Soul, Marsh, Volcano, and Earth.",
-			},
-		},
-	},
-	{
-		match: /^Switch(Tablet|Dock|Support|JoyCon)/i,
-		config: {
-			id: "nintendo-switch",
-			promptKey: "interactions.prompts.nintendoSwitch",
-			action: {
-				type: "inspect",
-				title: "Nintendo Switch Station",
-				subtitle: "Gaming Console Zone",
-				description:
-					"Docked console flanked by spare Joy-Cons and game cartridges.",
 			},
 		},
 	},
@@ -361,6 +381,15 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 export function findRegistryInteraction(
 	nodeName: string
 ): InteractableDefinition | null {
+	// Groups first, so a listed object is never claimed by a pattern
+	const group = INTERACTION_GROUPS.find(({ members }) =>
+		// The loader strips dots and the like from names, so do the same here
+		members.some(
+			(member) => PropertyBinding.sanitizeNodeName(member) === nodeName
+		)
+	);
+	if (group) return { ...group.config, grouped: true };
+
 	for (const entry of INTERACTION_REGISTRY) {
 		const matched =
 			typeof entry.match === "string"

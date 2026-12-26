@@ -61,19 +61,20 @@ export function InspectStage({
 	onProgress,
 	onClosed,
 }: InspectStageProps) {
-	const { object, camera: home } = source;
+	const { objects, camera: home } = source;
 	const lightRef = useRef<THREE.DirectionalLight>(null);
 	const rimRef = useRef<THREE.DirectionalLight>(null);
 
 	const { copy, center, radius } = useMemo(() => {
-		const copy = copyInPlace(object);
+		const copy = new THREE.Group();
+		copy.add(...objects.map(copyInPlace));
 		const box = new THREE.Box3().setFromObject(copy);
 		return {
 			copy,
 			center: box.getCenter(new THREE.Vector3()),
 			radius: box.getSize(new THREE.Vector3()).length() / 2,
 		};
-	}, [object]);
+	}, [objects]);
 
 	const progress = useRef(0);
 	const closingStarted = useRef(false);
@@ -84,19 +85,19 @@ export function InspectStage({
 		now: THREE.Spherical;
 	} | null>(null);
 
-	// The original goes back into the room when the viewer goes away
+	// The originals go back into the room when the viewer goes away
 	useEffect(() => {
 		return () => {
-			object.visible = true;
+			objects.forEach((object) => (object.visible = true));
 		};
-	}, [object]);
+	}, [objects]);
 
 	useFrame(({ camera, size }, rawDelta) => {
 		const view = camera as THREE.PerspectiveCamera;
 		// A long first frame (shaders compiling) must not skip the animation,
 		// while slow machines still keep real time
 		const delta = Math.min(rawDelta, 0.1);
-		object.visible = false;
+		objects.forEach((object) => (object.visible = false));
 
 		// The player's view, expressed as an orbit around the object
 		_offset.copy(home.position).sub(center);

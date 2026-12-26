@@ -65,6 +65,23 @@ function resolveInteractable(
 	return null;
 }
 
+/**
+ * All the pieces of a grouped set. A match nested inside another is left out,
+ * since its parent already brings it along.
+ */
+function findSetMembers(scene: THREE.Object3D, id: string): THREE.Object3D[] {
+	const members: THREE.Object3D[] = [];
+	const visit = (obj: THREE.Object3D) => {
+		if (obj.name && findRegistryInteraction(obj.name)?.id === id) {
+			members.push(obj);
+		} else {
+			obj.children.forEach(visit);
+		}
+	};
+	visit(scene);
+	return members;
+}
+
 export function LookAtDetector({
 	enabled = true,
 	maxDistance = 1.5,
@@ -73,6 +90,11 @@ export function LookAtDetector({
 	const { camera, scene } = useThree();
 	const onTargetChangeRef = useRef(onTargetChange);
 	const lastKeyRef = useRef<string | null>(null);
+	/** The last highlighted object and what gets outlined for it */
+	const highlightRef = useRef<{
+		root: THREE.Object3D;
+		objects: THREE.Object3D[];
+	} | null>(null);
 	const elapsedRef = useRef(0);
 
 	useEffect(() => {
@@ -86,7 +108,7 @@ export function LookAtDetector({
 	useEffect(() => {
 		if (!enabled) {
 			setPointedObject(null);
-			setHighlighted(null);
+			setHighlighted([]);
 			if (lastKeyRef.current !== null) {
 				lastKeyRef.current = null;
 				onTargetChangeRef.current?.(null);
@@ -110,7 +132,7 @@ export function LookAtDetector({
 
 		let nextTarget: LookAtTarget | null = null;
 		let pointedObject: THREE.Object3D | null = null;
-		let highlighted: THREE.Object3D | null = null;
+		let highlighted: THREE.Object3D[] = [];
 		for (const hit of _hits) {
 			const obj = hit.object;
 			if (!obj.visible || !(obj as THREE.Mesh).isMesh) continue;
@@ -120,7 +142,19 @@ export function LookAtDetector({
 			if (!IGNORED_NAMES.has(name)) {
 				pointedObject = obj;
 				const found = resolveInteractable(obj);
-				highlighted = found?.root ?? null;
+				if (found) {
+					// Searching the scene is only needed for a new target
+					if (highlightRef.current?.root !== found.root) {
+						const { definition, root } = found;
+						highlightRef.current = {
+							root,
+							objects: definition.grouped
+								? findSetMembers(scene, definition.id)
+								: [root],
+						};
+					}
+					highlighted = highlightRef.current.objects;
+				}
 				nextTarget = {
 					label: formatItemName(name),
 					interaction: found?.definition ?? null,
