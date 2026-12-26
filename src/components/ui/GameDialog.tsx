@@ -14,6 +14,10 @@ const SPACE_WIDTH = 4;
 /** Time between two letters appearing */
 const TYPE_DELAY_MS = 35;
 
+/** Played when the finished message is dismissed. Loaded ahead, so it is on time */
+const plink = new Audio(encodeURI("/assets/audio/pokémon-plink.mp3"));
+plink.preload = "auto";
+
 /** The SVG path of every letter, placed as it sits on its line */
 function layOut(lines: string[]) {
 	let width = 0;
@@ -63,8 +67,14 @@ export function GameDialog({ lines, onClose }: GameDialogProps) {
 
 	useEffect(() => {
 		const advance = () => {
-			if (isComplete) onClose();
-			else setShown(letters.length);
+			if (!isComplete) {
+				setShown(letters.length);
+				return;
+			}
+			plink.currentTime = 0;
+			// A sound that cannot play must not keep the box open
+			plink.play().catch(() => {});
+			onClose();
 		};
 		const handleKeyDown = (e: KeyboardEvent) => {
 			if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
