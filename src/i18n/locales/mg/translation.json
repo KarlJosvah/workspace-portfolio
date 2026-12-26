@@ -7,7 +7,7 @@
 		"mg": "Malagasy"
 	},
 	"controls": {
-		"labels": {"cinematic": "Sinema", "zoom": "Halehibeazo", "walk": "Mandeha", "look": "Mijery", "capture": "Hifehy ny totozy", "fps": "FPS"},
+		"labels": {"crouch": "Miondrika", "cinematic": "Sinema", "zoom": "Halehibeazo", "walk": "Mandeha", "look": "Mijery", "capture": "Hifehy ny totozy", "fps": "FPS"},
 		"walk": "handehanana",
 		"walkWithHeight": "handehanana (Haavo: {{height}}m)",
 		"look": "Tariho mba hijery manodidina",

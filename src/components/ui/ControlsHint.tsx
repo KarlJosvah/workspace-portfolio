@@ -1,15 +1,13 @@
 import { useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
-import {
-	isCinematic,
-	subscribeCinematic,
-} from "@/three/utils/cinematicStore.ts";
+import { cinematicMode, crouchMode } from "@/three/utils/cameraModes.ts";
 import "@/components/ui/ControlsHint.css";
 
 const CONTROLS = [
 	{ id: "walk", keys: ["W", "A", "S", "D"] },
 	{ id: "look", keys: ["Drag"] },
 	{ id: "capture", keys: ["RMB"] },
+	{ id: "crouch", keys: ["C"] },
 	{ id: "zoom", keys: ["X", "Scroll"] },
 	{ id: "cinematic", keys: ["V"] },
 	{ id: "fps", keys: ["F"] },
@@ -17,7 +15,13 @@ const CONTROLS = [
 
 export function ControlsHint() {
 	const { t } = useTranslation();
-	const cinematic = useSyncExternalStore(subscribeCinematic, isCinematic);
+	const active: Record<string, boolean> = {
+		cinematic: useSyncExternalStore(
+			cinematicMode.subscribe,
+			cinematicMode.isOn
+		),
+		crouch: useSyncExternalStore(crouchMode.subscribe, crouchMode.isOn),
+	};
 
 	return (
 		<div className="controls-hint" aria-hidden="true">
@@ -25,7 +29,7 @@ export function ControlsHint() {
 				<div
 					key={control.id}
 					className={`controls-row ${
-						control.id === "cinematic" && cinematic ? "active" : ""
+						active[control.id] ? "active" : ""
 					}`}
 				>
 					<span>{t(`controls.labels.${control.id}`)}</span>

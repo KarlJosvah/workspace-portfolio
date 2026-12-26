@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { CAMERA_CONFIG } from "@/constants/global.ts";
-import { isCinematic } from "@/three/utils/cinematicStore.ts";
+import { cinematicMode } from "@/three/utils/cameraModes.ts";
 
 const ZOOM = { key: "KeyX", initial: 2, min: 1.25, max: 6, wheelSpeed: 0.0015 };
 
@@ -28,7 +28,8 @@ export function useHoldZoom(enabled: boolean) {
 		};
 
 		const handleKeyDown = (e: KeyboardEvent) => {
-			if (e.code !== ZOOM.key || e.ctrlKey || e.metaKey || e.altKey) return;
+			if (e.code !== ZOOM.key || e.ctrlKey || e.metaKey || e.altKey)
+				return;
 			if (
 				e.target instanceof Element &&
 				e.target.closest("input, textarea, [contenteditable]")
@@ -82,7 +83,7 @@ export function useHoldZoom(enabled: boolean) {
 		const next = THREE.MathUtils.damp(
 			camera.fov,
 			target,
-			isCinematic() ? 4 : 14,
+			cinematicMode.isOn() ? 4 : 14,
 			delta
 		);
 		camera.fov = Math.abs(next - target) < 0.01 ? target : next;

@@ -11,10 +11,7 @@ import {
 } from "@/constants/cameraWaypoints.ts";
 import { CAMERA_CONFIG } from "@/constants/global.ts";
 import { useHoldZoom } from "@/three/utils/useHoldZoom.ts";
-import {
-	isCinematic,
-	toggleCinematic,
-} from "@/three/utils/cinematicStore.ts";
+import { cinematicMode, crouchMode } from "@/three/utils/cameraModes.ts";
 import { MODEL_URL, type GLTFResult } from "@/three/utils/roomTypes.ts";
 
 export interface SmoothCameraControllerProps {
@@ -46,6 +43,9 @@ const _right = new THREE.Vector3();
 const _moveDir = new THREE.Vector3();
 const _startPos = new THREE.Vector3();
 const _targetPos = new THREE.Vector3();
+
+/** How far the eyes drop while crouching, in units. */
+const CROUCH_DROP = 0.6;
 
 /** How quickly the camera follows input; lower rates drift longer. */
 const DIRECT = { look: 20, move: 12, speed: 1, glide: 1.4 };
@@ -79,6 +79,8 @@ export function SmoothCameraController({
 	const enabledRef = useRef(enabled);
 	const standingHeightRef = useRef(height);
 	const hasInitializedRef = useRef(false);
+	/** How far the eyes are currently lowered by crouching */
+	const crouchRef = useRef(0);
 
 	useEffect(() => {
 		enabledRef.current = enabled;
@@ -133,7 +135,10 @@ export function SmoothCameraController({
 			spawnNode.updateWorldMatrix(true, false);
 			const spawnPos = new THREE.Vector3();
 			spawnNode.getWorldPosition(spawnPos);
-			if (spawnPos.lengthSq() === 0 && spawnNode.position.lengthSq() > 0) {
+			if (
+				spawnPos.lengthSq() === 0 &&
+				spawnNode.position.lengthSq() > 0
+			) {
 				spawnPos.copy(spawnNode.position);
 			}
 			const eyeY = spawnPos.y + height;
@@ -150,7 +155,10 @@ export function SmoothCameraController({
 			targetNode.updateWorldMatrix(true, false);
 			const targetPos = new THREE.Vector3();
 			targetNode.getWorldPosition(targetPos);
-			if (targetPos.lengthSq() === 0 && targetNode.position.lengthSq() > 0) {
+			if (
+				targetPos.lengthSq() === 0 &&
+				targetNode.position.lengthSq() > 0
+			) {
 				targetPos.copy(targetNode.position);
 			}
 			const look = computeLookAtRotation(
@@ -170,7 +178,15 @@ export function SmoothCameraController({
 		camera.rotation.y = yaw;
 		camera.rotation.x = pitch;
 		camera.rotation.z = 0;
-	}, [camera, height, initialPitch, initialYaw, lookAtTarget, nodes, spawnNodeName]);
+	}, [
+		camera,
+		height,
+		initialPitch,
+		initialYaw,
+		lookAtTarget,
+		nodes,
+		spawnNodeName,
+	]);
 
 	// Listen to activeSection changes to trigger waypoint glide
 	useEffect(() => {
@@ -186,6 +202,10 @@ export function SmoothCameraController({
 		velocity.current.set(0, 0, 0);
 
 		_startPos.copy(camera.position);
+		// Sitting down ends a crouch. The glide starts from the lowered height,
+		// so no offset is left to undo.
+		crouchMode.set(false);
+		crouchRef.current = 0;
 		_targetPos.set(...waypoint.position);
 
 		startYaw.current = currentYaw.current;
@@ -200,7 +220,9 @@ export function SmoothCameraController({
 		targetPitchVal.current = waypoint.pitch;
 
 		transitionProgress.current = 0;
-		transitionDuration.current = (isCinematic() ? CINEMATIC : DIRECT).glide;
+		transitionDuration.current = (
+			cinematicMode.isOn() ? CINEMATIC : DIRECT
+		).glide;
 		isTransitioning.current = true;
 	}, [activeSection, camera.position, scene]);
 
@@ -241,7 +263,7 @@ export function SmoothCameraController({
 				!e.metaKey &&
 				!e.altKey
 			) {
-				toggleCinematic();
+				cinematicMode.toggle();
 				return;
 			}
 
@@ -252,6 +274,19 @@ export function SmoothCameraController({
 				}
 				if (activeSectionRef.current !== null) {
 					onExitSectionRef.current?.();
+				}
+				return;
+			}
+
+			// Crouch neither ends a glide nor leaves a section. It is ignored
+			// while seated, so no hidden crouch is waiting on standing up.
+			if (key === "c" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+				const section = activeSectionRef.current;
+				if (
+					!e.repeat &&
+					(section === null || section === MenuType.Hero)
+				) {
+					crouchMode.toggle();
 				}
 				return;
 			}
@@ -422,7 +457,7 @@ export function SmoothCameraController({
 	}, [camera, gl, sensitivity]);
 
 	useFrame((_, delta) => {
-		const feel = isCinematic() ? CINEMATIC : DIRECT;
+		const feel = cinematicMode.isOn() ? CINEMATIC : DIRECT;
 
 		// 1. Scripted Waypoint Transition (Cinematic easing curve)
 		if (isTransitioning.current) {
@@ -518,26 +553,45 @@ export function SmoothCameraController({
 
 		const isWalking =
 			Math.abs(deltaX) > 0.00001 || Math.abs(deltaZ) > 0.00001;
+		// Crouch is an offset on top of the current height. Home has no seat, so
+		// it counts as free walking. The eyes never go below a full crouch.
 		const standingHeight = standingHeightRef.current;
+		const canCrouch =
+			activeSection === null || activeSection === MenuType.Hero;
+		const drop =
+			canCrouch && crouchMode.isOn()
+				? THREE.MathUtils.clamp(
+						camera.position.y +
+							crouchRef.current -
+							(standingHeight - CROUCH_DROP),
+						0,
+						CROUCH_DROP
+					)
+				: 0;
+		const crouch = THREE.MathUtils.damp(crouchRef.current, drop, 10, delta);
+		camera.position.y -= crouch - crouchRef.current;
+		crouchRef.current = crouch;
+		const eyeHeight = standingHeight - crouch;
 		if (isWalking) {
 			camera.position.x += deltaX;
 			camera.position.z += deltaZ;
 
-			// While walking, smoothly return eye height to standing height
+			// While walking, smoothly return to standing (or crouched) height
 			camera.position.y = THREE.MathUtils.lerp(
 				camera.position.y,
-				standingHeight,
+				eyeHeight,
 				Math.min(1, delta * 3)
 			);
 		} else if (
 			!isTransitioning.current &&
 			activeSection === null &&
-			Math.abs(camera.position.y - standingHeight) > 0.005
+			Math.abs(camera.position.y - eyeHeight) > 0.005
 		) {
-			// When standing up without walking (e.g. Esc pressed or active menu button re-clicked)
+			// Height changes without walking: crouching, or standing up after Esc
+			// or a re-clicked menu button
 			camera.position.y = THREE.MathUtils.lerp(
 				camera.position.y,
-				standingHeight,
+				eyeHeight,
 				Math.min(1, delta * 4)
 			);
 		}
