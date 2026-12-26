@@ -13,7 +13,7 @@ interface InspectViewerProps {
 	source: InspectSource;
 	title: string;
 	subtitle?: string;
-	description: string;
+	description?: string;
 	/** Runs inside the click that leaves, before the object starts back */
 	onExit: () => void;
 	onClosed: () => void;
@@ -119,7 +119,9 @@ export function InspectViewer({
 				<h2 id="inspect-viewer-title" className="inspect-viewer-title">
 					{title}
 				</h2>
-				<p className="inspect-viewer-description">{description}</p>
+				{description && (
+					<p className="inspect-viewer-description">{description}</p>
+				)}
 				<ul className="inspect-viewer-hints">
 					{HINTS.map((hint) => (
 						<li key={hint.id}>

@@ -11,6 +11,7 @@ import type { LookAtTarget } from "@/three/utils/LookAtDetector.tsx";
 import InspectViewer from "@/three/inspect/InspectViewer.tsx";
 import {
 	getInspectSource,
+	getPointedSource,
 	type InspectSource,
 } from "@/three/inspect/inspectSource.ts";
 import "@/pages/WorkSpacePage.css";
@@ -19,7 +20,7 @@ interface InspectedItem {
 	source: InspectSource;
 	title: string;
 	subtitle?: string;
-	description: string;
+	description?: string;
 }
 
 export function WorkSpacePage() {
@@ -72,6 +73,34 @@ export function WorkSpacePage() {
 		lockToRestoreRef.current = null;
 	}, []);
 
+	const openInspect = useCallback((item: InspectedItem) => {
+		lockToRestoreRef.current = document.pointerLockElement;
+		// The mouse is captured for orbiting; the key press allows it
+		if (!document.pointerLockElement) {
+			Promise.resolve(document.body.requestPointerLock?.()).catch(
+				() => {}
+			);
+		}
+		setInspectedItem(item);
+	}, []);
+
+	// Hidden: `I` inspects whatever is looked at, interactable or not. The
+	// detector never reports the floor, walls or ceiling.
+	useEffect(() => {
+		if (!hasStarted || inspectedItem !== null || !lookAtTarget) return;
+		const handleKeyDown = (e: KeyboardEvent) => {
+			// Not with a modifier, so that Ctrl+Shift+I still opens dev tools
+			if (e.code !== "KeyI" || e.repeat) return;
+			if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+			const source = getPointedSource();
+			if (source) openInspect({ source, title: lookAtTarget.label });
+		};
+		window.addEventListener("keydown", handleKeyDown);
+		return () => {
+			window.removeEventListener("keydown", handleKeyDown);
+		};
+	}, [hasStarted, inspectedItem, lookAtTarget, openInspect]);
+
 	// Escape unfocuses the section. Not while inspecting.
 	useEffect(() => {
 		if (!hasStarted || inspectedItem !== null) return;
@@ -116,14 +145,7 @@ export function WorkSpacePage() {
 			} else if (action.type === "inspect") {
 				const source = getInspectSource();
 				if (!source) return;
-				lockToRestoreRef.current = document.pointerLockElement;
-				// The mouse is captured for orbiting; this key press allows it
-				if (!document.pointerLockElement) {
-					Promise.resolve(document.body.requestPointerLock?.()).catch(
-						() => {}
-					);
-				}
-				setInspectedItem({
+				openInspect({
 					source,
 					title: action.title,
 					subtitle: action.subtitle,
@@ -136,7 +158,7 @@ export function WorkSpacePage() {
 		return () => {
 			window.removeEventListener("keydown", handleKeyDown);
 		};
-	}, [hasStarted, inspectedItem, lookAtTarget]);
+	}, [hasStarted, inspectedItem, lookAtTarget, openInspect]);
 
 	// What E would do right now. There is no prompt or outline for the section
 	// already being viewed, since both would get in its way.
