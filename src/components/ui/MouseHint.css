@@ -1,0 +1,57 @@
+/* -------------------------------------------------------------
+ * Right-click hint shown right after starting
+ * ------------------------------------------------------------*/
+.mouse-hint {
+	position: fixed;
+	top: 50%;
+	left: 50%;
+	translate: -50% -50%;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	z-index: 60;
+	/* The right click has to reach the scene */
+	pointer-events: none;
+	font-family: var(--font-hud);
+	font-size: 13px;
+	letter-spacing: 0.18em;
+	color: var(--text-main);
+	filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.8));
+	animation: mouse-hint-fade 3s ease both;
+}
+
+.mouse-hint svg {
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2.5;
+	animation: mouse-hint-pulse 1s ease-in-out infinite;
+}
+
+.mouse-hint .button {
+	fill: var(--accent-primary);
+}
+
+@keyframes mouse-hint-fade {
+	0%,
+	100% {
+		opacity: 0;
+	}
+
+	15%,
+	80% {
+		opacity: 0.6;
+	}
+}
+
+@keyframes mouse-hint-pulse {
+	50% {
+		scale: 1.12;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.mouse-hint svg {
+		animation: none;
+	}
+}

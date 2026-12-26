@@ -5,6 +5,7 @@ import Header from "@/sections/Header.tsx";
 import Hotbar from "@/sections/Hotbar.tsx";
 import ControlsHint from "@/components/ui/ControlsHint.tsx";
 import GameDialog from "@/components/ui/GameDialog.tsx";
+import MouseHint from "@/components/ui/MouseHint.tsx";
 import LoadingScreen from "@/components/ui/LoadingScreen.tsx";
 import SectionOverlay from "@/components/ui/overlay/SectionOverlay.tsx";
 import { MenuType } from "@/constants/menuConfig.ts";
@@ -271,6 +272,9 @@ export function WorkSpacePage() {
 					aria-hidden="true"
 				/>
 			)}
+
+			{/* Shows how to capture the mouse, just after starting */}
+			{hasStarted && <MouseHint />}
 
 			<LoadingScreen
 				isReady={isSceneReady}
