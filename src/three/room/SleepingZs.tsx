@@ -47,7 +47,13 @@ const ignoreRaycast = () => {};
  * Waves of "Z"s floating up from a sleeper. Placed beside it rather than inside
  * it, so that outlining or inspecting the sleeper leaves them out.
  */
-export function SleepingZs({ sleeper }: { sleeper: THREE.Object3D }) {
+export function SleepingZs({
+	sleeper,
+	muted,
+}: {
+	sleeper: THREE.Object3D;
+	muted: boolean;
+}) {
 	const texture = useMemo(() => createZTexture(), []);
 	useEffect(() => () => texture.dispose(), [texture]);
 
@@ -63,12 +69,20 @@ export function SleepingZs({ sleeper }: { sleeper: THREE.Object3D }) {
 
 	const lastWave = useRef(-1);
 
+	// Cuts off a snore already under way
+	useEffect(() => {
+		if (muted) snore.pause();
+	}, [muted]);
+
 	useFrame(({ clock, camera }) => {
 		// A snore as each wave sets off, if the player is near enough to hear
 		const wave = Math.floor(clock.elapsedTime / PERIOD);
 		if (wave !== lastWave.current) {
 			lastWave.current = wave;
-			if (camera.position.distanceTo(origin) <= INTERACT_RANGE) {
+			if (
+				!muted &&
+				camera.position.distanceTo(origin) <= INTERACT_RANGE
+			) {
 				snore.currentTime = 0;
 				// Browsers block sound until the page has been clicked
 				snore.play().catch(() => {});

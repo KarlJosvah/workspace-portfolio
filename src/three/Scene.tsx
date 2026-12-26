@@ -21,6 +21,8 @@ interface SceneProps {
 	showStats?: boolean;
 	onReady?: () => void;
 	controlsEnabled?: boolean;
+	/** Silences the sounds of the room */
+	muted?: boolean;
 	onLookAtChange?: (target: LookAtTarget | null) => void;
 	/** Outline the looked-at interactable */
 	highlightTarget?: boolean;
@@ -32,6 +34,7 @@ export function Scene({
 	showStats: controlledShowStats,
 	onReady,
 	controlsEnabled = true,
+	muted = false,
 	onLookAtChange,
 	highlightTarget = false,
 }: SceneProps) {
@@ -117,6 +120,7 @@ export function Scene({
 				<Room
 					activeSection={activeSection}
 					onExitSection={onExitSection}
+					muted={muted}
 				/>
 				<ScenePreloader onReady={handleReady} />
 				<LookAtDetector

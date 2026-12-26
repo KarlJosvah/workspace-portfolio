@@ -11,11 +11,14 @@ import { MODEL_URL, type GLTFResult } from "@/three/utils/roomTypes.ts";
 export type RoomProps = ThreeElements["group"] & {
 	activeSection?: MenuType | null;
 	onExitSection?: () => void;
+	/** Silences the room while something else has the screen */
+	muted?: boolean;
 };
 
 export function Room({
 	activeSection,
 	onExitSection,
+	muted = false,
 	...props
 }: RoomProps = {}) {
 	const { scene, materials } = useGLTF(MODEL_URL) as unknown as GLTFResult;
@@ -43,7 +46,7 @@ export function Room({
 					onCloseScreen={closeScreen}
 				/>
 			))}
-			{snorlax && <SleepingZs sleeper={snorlax} />}
+			{snorlax && <SleepingZs sleeper={snorlax} muted={muted} />}
 		</group>
 	);
 }

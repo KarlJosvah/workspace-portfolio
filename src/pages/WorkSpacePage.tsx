@@ -194,6 +194,7 @@ export function WorkSpacePage() {
 				<Scene
 					activeSection={activeSection}
 					onExitSection={handleClose}
+					muted={inspectedItem !== null}
 					onReady={handleSceneReady}
 					controlsEnabled={
 						hasStarted && inspectedItem === null && dialog === null
