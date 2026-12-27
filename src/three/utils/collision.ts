@@ -100,6 +100,38 @@ function nearest({ outline }: Collider, x: number, z: number) {
 	return found;
 }
 
+/** How many times to settle a step between colliders that push against each other */
+const PASSES = 4;
+
+/** A collider in the way, and how far from it this step has to end */
+interface Obstacle {
+	collider: Collider;
+	reach: number;
+}
+
+/** Moves a spot out of reach of every obstacle, and tells whether it managed to */
+function pushOut(
+	spot: { x: number; z: number },
+	obstacles: Obstacle[]
+): boolean {
+	for (let pass = 0; pass <= PASSES; pass++) {
+		let isClear = true;
+		for (const { collider, reach } of obstacles) {
+			const near = nearest(collider, spot.x, spot.z);
+			if (near.distance >= reach - 1e-6) continue;
+			isClear = false;
+			// There is no way out to take from within, and none after the last pass
+			if (near.distance === 0 || pass === PASSES) continue;
+			// Backing out along this line keeps the motion along the side
+			const scale = reach / near.distance;
+			spot.x = near.x + (spot.x - near.x) * scale;
+			spot.z = near.z + (spot.z - near.z) * scale;
+		}
+		if (isClear) return true;
+	}
+	return false;
+}
+
 /**
  * Walks the player across the floor, sliding along whatever is in the way.
  * Colliders wholly above the eyes are walked under, so crouching clears more.
@@ -110,31 +142,33 @@ export function walk(
 	deltaZ: number,
 	colliders: Collider[]
 ): void {
-	// A player already inside one, as some seats may be, is let out of it
-	const blocking = colliders.filter(
-		(collider) =>
-			collider.bottom < position.y &&
-			nearest(collider, position.x, position.z).distance >=
-				PLAYER_RADIUS - 1e-6
-	);
+	const overhead = (collider: Collider) => collider.bottom >= position.y;
 
 	// Short steps, so that a slow frame cannot jump through a thin wall
 	const length = Math.hypot(deltaX, deltaZ);
 	const steps = Math.max(1, Math.ceil(length / (PLAYER_RADIUS / 2)));
 
 	for (let step = 0; step < steps; step++) {
-		let x = position.x + deltaX / steps;
-		let z = position.z + deltaZ / steps;
+		// A player already inside one, as some seats may be, is let out of it,
+		// and one already close is kept from closing in rather than snapped away
+		const obstacles = colliders
+			.filter((collider) => !overhead(collider))
+			.map((collider) => ({
+				collider,
+				reach: Math.min(
+					PLAYER_RADIUS,
+					nearest(collider, position.x, position.z).distance
+				),
+			}));
+		const spot = {
+			x: position.x + deltaX / steps,
+			z: position.z + deltaZ / steps,
+		};
 
-		for (const collider of blocking) {
-			const near = nearest(collider, x, z);
-			if (near.distance >= PLAYER_RADIUS || near.distance === 0) continue;
-			// Back out to arm's length, which keeps the motion along the side
-			x = near.x + ((x - near.x) / near.distance) * PLAYER_RADIUS;
-			z = near.z + ((z - near.z) / near.distance) * PLAYER_RADIUS;
-		}
+		// In a gap too narrow to settle in, stay put rather than squeeze through
+		if (!pushOut(spot, obstacles)) return;
 
-		position.x = x;
-		position.z = z;
+		position.x = spot.x;
+		position.z = spot.z;
 	}
 }
