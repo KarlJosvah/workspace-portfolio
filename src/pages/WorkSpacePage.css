@@ -111,3 +111,14 @@
 	white-space: nowrap;
 }
 
+/* `B`: everything but the reticle and the introduction */
+.hud-hidden :is(
+	.workspace-header,
+	.controls-hint,
+	.hotbar,
+	.look-at-hud,
+	.interact-hud,
+	.center-hint
+) {
+	display: none;
+}

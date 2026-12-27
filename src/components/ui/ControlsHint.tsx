@@ -12,6 +12,7 @@ const CONTROLS = [
 	{ id: "zoom", keys: ["X", "Scroll"] },
 	{ id: "cinematic", keys: ["V"] },
 	{ id: "fps", keys: ["F"] },
+	{ id: "hud", keys: ["B"] },
 ];
 
 interface ControlsHintProps {

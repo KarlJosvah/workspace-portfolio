@@ -40,6 +40,9 @@ export function WorkSpacePage() {
 		MenuType.Hero
 	);
 
+	/** Toggled with `B`, for a clear view of the room */
+	const [isHudHidden, setIsHudHidden] = useState(false);
+
 	// Element that held pointer lock when the inspect viewer opened, if any
 	const lockToRestoreRef = useRef<Element | null>(null);
 
@@ -110,6 +113,21 @@ export function WorkSpacePage() {
 			window.removeEventListener("keydown", handleKeyDown);
 		};
 	}, [hasStarted, inspectedItem, dialog, lookAtTarget, openInspect]);
+
+	useEffect(() => {
+		if (!hasStarted || inspectedItem !== null || dialog !== null) return;
+		const handleKeyDown = (e: KeyboardEvent) => {
+			if (e.code !== "KeyB" || e.repeat) return;
+			if (e.ctrlKey || e.metaKey || e.altKey) return;
+			const target = e.target as HTMLElement | null;
+			if (target?.closest?.("input, textarea, [contenteditable]")) return;
+			setIsHudHidden((hidden) => !hidden);
+		};
+		window.addEventListener("keydown", handleKeyDown);
+		return () => {
+			window.removeEventListener("keydown", handleKeyDown);
+		};
+	}, [hasStarted, inspectedItem, dialog]);
 
 	// Escape unfocuses the section. Not while inspecting or in a dialog.
 	useEffect(() => {
@@ -188,7 +206,9 @@ export function WorkSpacePage() {
 			: null;
 
 	return (
-		<main className="workspace-container">
+		<main
+			className={`workspace-container ${isHudHidden ? "hud-hidden" : ""}`}
+		>
 			{/* Fullscreen 3D Room — preloads behind the loading screen */}
 			<div className="scene-container">
 				<Scene
@@ -200,7 +220,7 @@ export function WorkSpacePage() {
 						hasStarted && inspectedItem === null && dialog === null
 					}
 					onLookAtChange={setLookAtTarget}
-					highlightTarget={prompt !== null}
+					highlightTarget={prompt !== null && !isHudHidden}
 				/>
 			</div>
 
@@ -226,7 +246,12 @@ export function WorkSpacePage() {
 			 * Pressing ESC or clicking the active menu button closes it.
 			 */}
 			<SectionOverlay
-				activeSection={activeSection}
+				// The introduction stays when the HUD is hidden
+				activeSection={
+					isHudHidden && activeSection !== MenuType.Hero
+						? null
+						: activeSection
+				}
 				onNavigate={setActiveSection}
 			/>
 

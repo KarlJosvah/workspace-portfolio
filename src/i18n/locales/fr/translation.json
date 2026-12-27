@@ -8,7 +8,7 @@
 	},
 	"controls": {
 		"title": "Commandes",
-		"labels": {"crouch": "S'accroupir", "cinematic": "Cinématique", "zoom": "Zoom", "walk": "Marcher", "look": "Regarder", "capture": "Capturer la souris", "fps": "FPS"},
+		"labels": {"crouch": "S'accroupir", "cinematic": "Cinématique", "zoom": "Zoom", "walk": "Marcher", "look": "Regarder", "capture": "Capturer la souris", "fps": "FPS", "hud": "Masquer l'interface"},
 		"walk": "pour marcher",
 		"walkWithHeight": "pour marcher (Hauteur : {{height}}m)",
 		"look": "Glisser pour regarder autour",
