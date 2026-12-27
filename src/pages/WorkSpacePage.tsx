@@ -267,12 +267,7 @@ export function WorkSpacePage() {
 			 * Pressing ESC or clicking the active menu button closes it.
 			 */}
 			<SectionOverlay
-				// The introduction stays when the HUD is hidden
-				activeSection={
-					isHudHidden && activeSection !== MenuType.Hero
-						? null
-						: activeSection
-				}
+				activeSection={activeSection}
 				onNavigate={setActiveSection}
 			/>
 

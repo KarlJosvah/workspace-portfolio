@@ -111,7 +111,7 @@
 	white-space: nowrap;
 }
 
-/* `B`: everything but the reticle and the introduction */
+/* `B`: everything but the reticle and the section panels */
 .hud-hidden :is(
 	.workspace-header,
 	.controls-hint,
