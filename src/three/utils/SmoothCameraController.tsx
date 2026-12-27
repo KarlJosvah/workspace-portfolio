@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/immutability */
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
@@ -10,6 +10,7 @@ import {
 	resolveWaypointForSection,
 } from "@/constants/cameraWaypoints.ts";
 import { CAMERA_CONFIG } from "@/constants/global.ts";
+import { findColliders, walk } from "@/three/utils/collision.ts";
 import { useHoldZoom } from "@/three/utils/useHoldZoom.ts";
 import { cinematicMode, crouchMode } from "@/three/utils/cameraModes.ts";
 import { MODEL_URL, type GLTFResult } from "@/three/utils/roomTypes.ts";
@@ -71,7 +72,10 @@ export function SmoothCameraController({
 	onExitSection,
 }: SmoothCameraControllerProps) {
 	const { camera, gl, scene } = useThree();
-	const { nodes } = useGLTF(MODEL_URL) as unknown as GLTFResult;
+	const { nodes, scene: model } = useGLTF(
+		MODEL_URL
+	) as unknown as GLTFResult;
+	const colliders = useMemo(() => findColliders(model), [model]);
 	useHoldZoom(enabled);
 
 	const onExitSectionRef = useRef(onExitSection);
@@ -570,8 +574,7 @@ export function SmoothCameraController({
 		crouchRef.current = crouch;
 		const eyeHeight = standingHeight - crouch;
 		if (isWalking) {
-			camera.position.x += deltaX;
-			camera.position.z += deltaZ;
+			walk(camera.position, deltaX, deltaZ, colliders);
 
 			// While walking, smoothly return to standing (or crouched) height
 			camera.position.y = THREE.MathUtils.lerp(

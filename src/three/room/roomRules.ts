@@ -8,8 +8,8 @@ import type { EmissionTier } from "@/constants/emissionConfig.ts";
 /** Meshes sharing this palette material get a glow tier; others keep their own */
 export const PALETTE_MATERIAL = "Imphezia";
 
-/** Markers and props that are never drawn (their children are skipped too) */
-export const HIDDEN = /^(SpawnPoint|HexLamp|DeskDrawerTarget\d+)$/;
+/** Markers, colliders and props that are never drawn (nor their children) */
+export const HIDDEN = /^(COL_.*|SpawnPoint|HexLamp|DeskDrawerTarget\d+)$/i;
 
 /** Desk drawers, which slide open and closed */
 export const DRAWER = /^DeskDrawer\d+$/;
