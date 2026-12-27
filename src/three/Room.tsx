@@ -6,6 +6,7 @@ import type { MenuType } from "@/constants/menuConfig.ts";
 import { RoboCanonArms } from "@/three/room/RoboCanonArms.tsx";
 import { RoomNode } from "@/three/room/RoomNode.tsx";
 import { TumblingCubes } from "@/three/room/TumblingCubes.tsx";
+import { SpinningShuriken } from "@/three/room/SpinningShuriken.tsx";
 import { SleepingZs } from "@/three/room/SleepingZs.tsx";
 import { useOpenScreens } from "@/three/room/useOpenScreens.ts";
 import { MODEL_URL, type GLTFResult } from "@/three/utils/roomTypes.ts";
@@ -50,6 +51,7 @@ export function Room({
 			))}
 			<RoboCanonArms />
 			<TumblingCubes />
+			<SpinningShuriken />
 			{snorlax && <SleepingZs sleeper={snorlax} muted={muted} />}
 		</group>
 	);

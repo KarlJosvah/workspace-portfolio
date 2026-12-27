@@ -1,5 +1,6 @@
 import { PropertyBinding } from "three";
 import { MenuType } from "@/constants/menuConfig.ts";
+import { shurikenSpin } from "@/three/room/shurikenSpin.ts";
 
 export type InteractionAction =
 	| { type: "section"; section: MenuType }
@@ -282,6 +283,14 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 				// The line from the games, so it is not translated
 				lines: ["A sleeping POKéMON", "blocks the way!"],
 			},
+		},
+	},
+	{
+		// "Fuma.Shuriken", whose dot the loader strips
+		match: "FumaShuriken",
+		config: {
+			promptKey: "interactions.prompts.fumaShuriken",
+			action: { type: "custom", onInteract: shurikenSpin.start },
 		},
 	},
 	{
