@@ -100,3 +100,21 @@
 		transform: none;
 	}
 }
+
+/* Touch screens: no page gestures, and a button in place of the right click */
+.inspect-viewer {
+	touch-action: none;
+}
+
+.inspect-viewer-swap {
+	position: absolute;
+	right: max(12px, env(safe-area-inset-right));
+	bottom: 12px;
+	padding: 8px 14px;
+	border: 1.5px solid rgba(128, 128, 128, 0.6);
+	border-radius: 999px;
+	background: rgba(128, 128, 128, 0.25);
+	color: inherit;
+	font-family: var(--font-hud);
+	font-size: 12px;
+}

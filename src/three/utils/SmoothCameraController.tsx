@@ -10,6 +10,8 @@ import {
 	resolveWaypointForSection,
 } from "@/constants/cameraWaypoints.ts";
 import { CAMERA_CONFIG } from "@/constants/global.ts";
+import { isCompact } from "@/utils/device.ts";
+import { stick } from "@/three/utils/touchInput.ts";
 import { findColliders, walk } from "@/three/utils/collision.ts";
 import { useHoldZoom } from "@/three/utils/useHoldZoom.ts";
 import { cinematicMode, crouchMode } from "@/three/utils/cameraModes.ts";
@@ -116,6 +118,8 @@ export function SmoothCameraController({
 	// Mouse / touch drag state
 	const isDragging = useRef(false);
 	const lastPointer = useRef({ x: 0, y: 0 });
+	/** The finger or button doing the dragging, as there may be others down */
+	const dragPointer = useRef(-1);
 
 	// Waypoint transition state
 	const isTransitioning = useRef(false);
@@ -366,6 +370,10 @@ export function SmoothCameraController({
 
 			if (document.pointerLockElement === canvas) return;
 			if (e.button !== 0 && e.pointerType === "mouse") return;
+			// With touch controls, the left half belongs to the stick
+			if (isCompact() && e.clientX < window.innerWidth / 2) return;
+			if (isDragging.current) return;
+			dragPointer.current = e.pointerId;
 			isDragging.current = true;
 			lastPointer.current = { x: e.clientX, y: e.clientY };
 			canvas.style.cursor = "grabbing";
@@ -410,6 +418,7 @@ export function SmoothCameraController({
 			if (document.pointerLockElement === canvas || !isDragging.current) {
 				return;
 			}
+			if (e.pointerId !== dragPointer.current) return;
 
 			const deltaX = e.clientX - lastPointer.current.x;
 			const deltaY = e.clientY - lastPointer.current.y;
@@ -418,7 +427,8 @@ export function SmoothCameraController({
 			applyLookDelta(deltaX, deltaY);
 		};
 
-		const handlePointerUp = () => {
+		const handlePointerUp = (e: PointerEvent) => {
+			if (e.pointerId !== dragPointer.current) return;
 			isDragging.current = false;
 			if (document.pointerLockElement !== canvas) {
 				canvas.style.cursor = "grab";
@@ -458,6 +468,17 @@ export function SmoothCameraController({
 	}, [camera, gl, sensitivity]);
 
 	useFrame((_, delta) => {
+		const isSteering = enabledRef.current && (stick.x !== 0 || stick.y !== 0);
+		// The stick walks out of a glide or a section, as the keys do
+		if (isSteering) {
+			if (isTransitioning.current) {
+				isTransitioning.current = false;
+				targetYaw.current = currentYaw.current;
+				targetPitch.current = currentPitch.current;
+			}
+			if (activeSectionRef.current !== null) onExitSectionRef.current?.();
+		}
+
 		const feel = cinematicMode.isOn() ? CINEMATIC : DIRECT;
 
 		// 1. Scripted Waypoint Transition (Cinematic easing curve)
@@ -541,6 +562,14 @@ export function SmoothCameraController({
 
 		if (_moveDir.lengthSq() > 0) {
 			_moveDir.normalize();
+		}
+
+		// A half-pushed stick walks at half the pace
+		if (isSteering) {
+			_moveDir
+				.addScaledVector(_forward, -stick.y)
+				.addScaledVector(_right, stick.x)
+				.clampLength(0, 1);
 		}
 
 		// 6. Smooth velocity acceleration & damping

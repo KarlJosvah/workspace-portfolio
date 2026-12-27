@@ -6,6 +6,7 @@
 		"ja": "日本語",
 		"mg": "Malagasy"
 	},
+	"rotate": "Tournez votre appareil à l'horizontale",
 	"controls": {
 		"title": "Commandes",
 		"labels": {"crouch": "S'accroupir", "cinematic": "Cinématique", "zoom": "Zoom", "walk": "Marcher", "look": "Regarder", "capture": "Capturer la souris", "fps": "FPS", "hud": "Masquer l'interface"},

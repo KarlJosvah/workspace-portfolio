@@ -7,6 +7,7 @@ import {
 	type OrbitInput,
 } from "@/three/inspect/InspectStage.tsx";
 import type { InspectSource } from "@/three/inspect/inspectSource.ts";
+import { isTouchScreen } from "@/utils/device.ts";
 import "@/three/inspect/InspectViewer.css";
 
 interface InspectViewerProps {
@@ -25,6 +26,17 @@ const HINTS = [
 	{ id: "background", key: "RMB" },
 	{ id: "close", key: "LMB" },
 ];
+
+const TOUCH_HINTS = [
+	{ id: "orbit", key: "Drag" },
+	{ id: "zoom", key: "Pinch" },
+	{ id: "close", key: "Tap" },
+];
+
+/** How far a finger can move and still count as a tap, in pixels */
+const TAP_SLOP = 10;
+/** Wheel units for each pixel two fingers move apart */
+const PINCH_SPEED = 4;
 
 /**
  * Full-screen view of one object. It covers the whole page and takes all
@@ -65,13 +77,54 @@ export function InspectViewer({
 			input.current.dx += e.movementX;
 			input.current.dy += e.movementY;
 		};
+		const exit = () => {
+			input.current.closing = true;
+			onExit();
+		};
+		/** Fingers on the screen, by pointer id */
+		const fingers = new Map<number, { x: number; y: number }>();
+		let travelled = 0;
+		const spread = () => {
+			const [a, b] = [...fingers.values()];
+			return Math.hypot(a.x - b.x, a.y - b.y);
+		};
+
 		const handlePointerDown = (e: PointerEvent) => {
 			e.stopImmediatePropagation();
 			if (input.current.closing) return;
-			if (e.button === 2) setIsWhite((white) => !white);
-			if (e.button !== 0) return;
-			input.current.closing = true;
-			onExit();
+			const target = e.target as Element;
+			if (target.closest?.(".inspect-viewer-swap")) {
+				setIsWhite((white) => !white);
+			} else if (e.pointerType === "touch") {
+				// A finger orbits, so leaving waits for it to lift in place
+				if (fingers.size === 0) travelled = 0;
+				else travelled = Infinity;
+				fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+			} else if (e.button === 2) {
+				setIsWhite((white) => !white);
+			} else if (e.button === 0) {
+				exit();
+			}
+		};
+		const handlePointerMove = (e: PointerEvent) => {
+			const finger = fingers.get(e.pointerId);
+			if (!finger) return;
+			const dx = e.clientX - finger.x;
+			const dy = e.clientY - finger.y;
+			const before = fingers.size === 2 ? spread() : 0;
+			finger.x = e.clientX;
+			finger.y = e.clientY;
+			travelled += Math.hypot(dx, dy);
+			if (fingers.size === 1) {
+				input.current.dx += dx;
+				input.current.dy += dy;
+			} else if (fingers.size === 2) {
+				input.current.wheel += (before - spread()) * PINCH_SPEED;
+			}
+		};
+		const handlePointerUp = (e: PointerEvent) => {
+			if (!fingers.delete(e.pointerId)) return;
+			if (e.type === "pointerup" && travelled < TAP_SLOP) exit();
 		};
 		const handleWheel = (e: WheelEvent) => {
 			e.preventDefault();
@@ -85,12 +138,18 @@ export function InspectViewer({
 		window.addEventListener("keydown", handleKeyDown, true);
 		window.addEventListener("wheel", handleWheel, wheelOptions);
 		window.addEventListener("pointerdown", handlePointerDown, true);
+		window.addEventListener("pointermove", handlePointerMove);
+		window.addEventListener("pointerup", handlePointerUp);
+		window.addEventListener("pointercancel", handlePointerUp);
 		window.addEventListener("contextmenu", handleContextMenu);
 		document.addEventListener("mousemove", handleMouseMove);
 		return () => {
 			window.removeEventListener("keydown", handleKeyDown, true);
 			window.removeEventListener("wheel", handleWheel, wheelOptions);
 			window.removeEventListener("pointerdown", handlePointerDown, true);
+			window.removeEventListener("pointermove", handlePointerMove);
+			window.removeEventListener("pointerup", handlePointerUp);
+			window.removeEventListener("pointercancel", handlePointerUp);
 			window.removeEventListener("contextmenu", handleContextMenu);
 			document.removeEventListener("mousemove", handleMouseMove);
 		};
@@ -129,7 +188,7 @@ export function InspectViewer({
 					<p className="inspect-viewer-description">{description}</p>
 				)}
 				<ul className="inspect-viewer-hints">
-					{HINTS.map((hint) => (
+					{(isTouchScreen() ? TOUCH_HINTS : HINTS).map((hint) => (
 						<li key={hint.id}>
 							<span className="hud-key">{hint.key}</span>
 							{t(`interactions.viewer.${hint.id}`)}
@@ -137,6 +196,11 @@ export function InspectViewer({
 					))}
 				</ul>
 			</aside>
+			{isTouchScreen() && (
+				<button type="button" className="inspect-viewer-swap">
+					{t("interactions.viewer.background")}
+				</button>
+			)}
 		</div>,
 		document.body
 	);

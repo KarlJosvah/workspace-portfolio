@@ -1,0 +1,70 @@
+.joystick {
+	position: fixed;
+	z-index: 60;
+	width: 100px;
+	height: 100px;
+	margin: -50px 0 0 -50px;
+	display: grid;
+	place-items: center;
+	border-radius: 50%;
+	border: 2px solid rgba(255, 255, 255, 0.3);
+	background: rgba(0, 0, 0, 0.18);
+	pointer-events: none;
+}
+
+.joystick-knob {
+	width: 42px;
+	height: 42px;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.4);
+}
+
+.touch-buttons {
+	position: fixed;
+	z-index: 60;
+	right: max(12px, env(safe-area-inset-right));
+	bottom: 72px;
+	display: grid;
+	grid-template-columns: repeat(2, 44px);
+	gap: 10px;
+	direction: rtl;
+}
+
+.touch-button {
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	border: 1.5px solid rgba(255, 255, 255, 0.3);
+	background: rgba(0, 0, 0, 0.22);
+	color: #fff;
+	font-family: var(--font-hud);
+	font-size: 10px;
+	opacity: 0.65;
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+}
+
+.touch-button:active,
+.touch-button.active {
+	opacity: 1;
+	border-color: var(--accent-primary);
+	color: var(--accent-primary);
+}
+
+/* The HUD button sits apart, under the header */
+.touch-hud {
+	position: fixed;
+	top: 64px;
+	right: max(12px, env(safe-area-inset-right));
+	width: 36px;
+	height: 36px;
+	font-size: 10px;
+}
+
+.touch-interact {
+	border-color: var(--accent-primary);
+	font-size: 18px;
+	opacity: 0.85;
+}

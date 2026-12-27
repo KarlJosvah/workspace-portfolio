@@ -6,6 +6,7 @@
 		"ja": "日本語",
 		"mg": "Malagasy"
 	},
+	"rotate": "Turn your device sideways",
 	"controls": {
 		"title": "Controls",
 		"labels": {"crouch": "Crouch", "cinematic": "Cinematic", "zoom": "Zoom", "walk": "Walk", "look": "Look", "capture": "Capture mouse", "fps": "FPS", "hud": "Hide HUD"},

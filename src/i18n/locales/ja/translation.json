@@ -6,6 +6,7 @@
 		"ja": "日本語",
 		"mg": "Malagasy"
 	},
+	"rotate": "端末を横向きにしてください",
 	"controls": {
 		"title": "操作方法",
 		"labels": {"crouch": "しゃがむ", "cinematic": "シネマティック", "zoom": "ズーム", "walk": "移動", "look": "視点", "capture": "マウス固定", "fps": "FPS", "hud": "UI非表示"},

@@ -7,6 +7,14 @@ import ControlsHint from "@/components/ui/ControlsHint.tsx";
 import GameDialog from "@/components/ui/GameDialog.tsx";
 import MouseHint from "@/components/ui/MouseHint.tsx";
 import EscHint from "@/components/ui/EscHint.tsx";
+import TouchControls from "@/components/ui/TouchControls.tsx";
+import RotateScreen from "@/components/ui/RotateScreen.tsx";
+import {
+	COMPACT_QUERY,
+	isTouchScreen,
+	lockLandscape,
+	useMediaQuery,
+} from "@/utils/device.ts";
 import LoadingScreen from "@/components/ui/LoadingScreen.tsx";
 import SectionOverlay from "@/components/ui/overlay/SectionOverlay.tsx";
 import { MenuType } from "@/constants/menuConfig.ts";
@@ -43,6 +51,10 @@ export function WorkSpacePage() {
 	/** Toggled with `B`, for a clear view of the room */
 	const [isHudHidden, setIsHudHidden] = useState(false);
 
+	const isCompact = useMediaQuery(COMPACT_QUERY);
+	const isPortrait = useMediaQuery("(orientation: portrait)");
+	const needsRotating = isCompact && isPortrait;
+
 	// Element that held pointer lock when the inspect viewer opened, if any
 	const lockToRestoreRef = useRef<Element | null>(null);
 
@@ -52,6 +64,8 @@ export function WorkSpacePage() {
 
 	const handleStart = useCallback(() => {
 		setHasStarted(true);
+		// From within the tap, which the browser requires
+		lockLandscape();
 	}, []);
 
 	const handleSectionChange = useCallback((section: MenuType) => {
@@ -88,7 +102,7 @@ export function WorkSpacePage() {
 	const openInspect = useCallback((item: InspectedItem) => {
 		lockToRestoreRef.current = document.pointerLockElement;
 		// The mouse is captured for orbiting; the key press allows it
-		if (!document.pointerLockElement) {
+		if (!document.pointerLockElement && !isTouchScreen()) {
 			Promise.resolve(document.body.requestPointerLock?.()).catch(
 				() => {}
 			);
@@ -207,7 +221,11 @@ export function WorkSpacePage() {
 
 	return (
 		<main
-			className={`workspace-container ${isHudHidden ? "hud-hidden" : ""}`}
+			className={[
+				"workspace-container",
+				isHudHidden ? "hud-hidden" : "",
+				isCompact ? "touch-ui" : "",
+			].join(" ")}
 		>
 			{/* Fullscreen 3D Room — preloads behind the loading screen */}
 			<div className="scene-container">
@@ -217,7 +235,10 @@ export function WorkSpacePage() {
 					muted={inspectedItem !== null}
 					onReady={handleSceneReady}
 					controlsEnabled={
-						hasStarted && inspectedItem === null && dialog === null
+						hasStarted &&
+						inspectedItem === null &&
+						dialog === null &&
+						!needsRotating
 					}
 					onLookAtChange={setLookAtTarget}
 					highlightTarget={prompt !== null && !isHudHidden}
@@ -305,6 +326,19 @@ export function WorkSpacePage() {
 
 			{/* Shows how to get the cursor back, unless inspecting */}
 			{hasStarted && inspectedItem === null && <EscHint />}
+
+			{isCompact &&
+				hasStarted &&
+				!needsRotating &&
+				inspectedItem === null &&
+				dialog === null && (
+					<TouchControls
+						canInteract={prompt !== null}
+						isHudHidden={isHudHidden}
+					/>
+				)}
+
+			{needsRotating && <RotateScreen />}
 
 			<LoadingScreen
 				isReady={isSceneReady}
