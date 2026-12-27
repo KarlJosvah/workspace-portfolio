@@ -7,9 +7,13 @@ import "@/components/ui/TouchControls.css";
 const STICK_RADIUS = 44;
 
 /** The buttons stand in for keys, so they behave exactly as the keys do */
-function sendKey(type: "keydown" | "keyup", code: string) {
+function sendKey(
+	type: "keydown" | "keyup",
+	code: string,
+	shiftKey = false
+) {
 	const key = code.slice(-1).toLowerCase();
-	window.dispatchEvent(new KeyboardEvent(type, { code, key }));
+	window.dispatchEvent(new KeyboardEvent(type, { code, key, shiftKey }));
 }
 
 interface Stick {
@@ -97,9 +101,17 @@ interface ButtonProps {
 	active?: boolean;
 	/** Stays down for as long as it is held */
 	hold?: boolean;
+	shift?: boolean;
 }
 
-function KeyButton({ code, label, name, active, hold }: ButtonProps) {
+function KeyButton({
+	code,
+	label,
+	name,
+	active,
+	hold,
+	shift,
+}: ButtonProps) {
 	const release = () => {
 		if (hold) sendKey("keyup", code);
 	};
@@ -113,7 +125,7 @@ function KeyButton({ code, label, name, active, hold }: ButtonProps) {
 			onPointerDown={(e) => {
 				// No mouse events after it, which a dialog would take as a click
 				e.preventDefault();
-				sendKey("keydown", code);
+				sendKey("keydown", code, shift);
 				// So that a held button hears the release from anywhere
 				if (hold) e.currentTarget.setPointerCapture(e.pointerId);
 			}}
@@ -156,6 +168,7 @@ export function TouchControls({ canInteract, isHudHidden }: TouchControlsProps) 
 							name="cinematic"
 							active={isCinematic}
 						/>
+						<KeyButton code="KeyN" label="♪" name="music" shift />
 						<KeyButton code="KeyX" label="ZOOM" name="zoom" hold />
 						<KeyButton
 							code="KeyC"

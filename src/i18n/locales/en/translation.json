@@ -7,9 +7,10 @@
 		"mg": "Malagasy"
 	},
 	"rotate": "Turn your device sideways",
+	"music": { "title": "Music" },
 	"controls": {
 		"title": "Controls",
-		"labels": {"crouch": "Crouch", "cinematic": "Cinematic", "zoom": "Zoom", "walk": "Walk", "look": "Look", "capture": "Capture mouse", "fps": "FPS", "hud": "Hide HUD"},
+		"labels": {"crouch": "Crouch", "cinematic": "Cinematic", "zoom": "Zoom", "walk": "Walk", "look": "Look", "capture": "Capture mouse", "fps": "FPS", "hud": "Hide HUD", "music": "Next track", "tracks": "Track list"},
 		"walk": "to walk",
 		"walkWithHeight": "to walk (Height: {{height}}m)",
 		"look": "Drag to look around",

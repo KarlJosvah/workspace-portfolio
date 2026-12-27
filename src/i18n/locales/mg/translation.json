@@ -7,9 +7,10 @@
 		"mg": "Malagasy"
 	},
 	"rotate": "Atsingeno ny fitaovanao",
+	"music": { "title": "Mozika" },
 	"controls": {
 		"title": "Fibaikoana",
-		"labels": {"crouch": "Miondrika", "cinematic": "Sinema", "zoom": "Halehibeazo", "walk": "Mandeha", "look": "Mijery", "capture": "Hifehy ny totozy", "fps": "FPS", "hud": "Afeno ny HUD"},
+		"labels": {"crouch": "Miondrika", "cinematic": "Sinema", "zoom": "Halehibeazo", "walk": "Mandeha", "look": "Mijery", "capture": "Hifehy ny totozy", "fps": "FPS", "hud": "Afeno ny HUD", "music": "Hira manaraka", "tracks": "Lisitry ny hira"},
 		"walk": "handehanana",
 		"walkWithHeight": "handehanana (Haavo: {{height}}m)",
 		"look": "Tariho mba hijery manodidina",

@@ -1,0 +1,142 @@
+/* A track: disc on the far left, name running beside it */
+.track-label {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 240px;
+	font-family: var(--font-hud);
+	font-size: 14px;
+	text-align: left;
+}
+
+.track-disc {
+	flex: none;
+	width: 30px;
+	height: 30px;
+	border-radius: 50%;
+	/* The hole, the hub, then light catching the surface */
+	background:
+		radial-gradient(
+			circle,
+			#05070d 0 3px,
+			#d7dbea 3px 7px,
+			transparent 7px
+		),
+		conic-gradient(#6b7290, #5ee6c8, #6b7290, #ffcb47, #6b7290);
+	animation: track-spin 2s linear infinite;
+}
+
+.track-window {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+}
+
+.track-ticker {
+	display: inline-flex;
+	/* Held a moment first, so the start of the name can be read */
+	animation: track-scroll 9s linear 1.5s infinite;
+}
+
+/* Each copy fills the window at least, so only one name shows at a time */
+.track-ticker > span {
+	/* The window and the gap after it, so no second name peeks in */
+	min-width: 240px;
+	padding-right: 40px;
+}
+
+.track-toast {
+	position: fixed;
+	left: 1.25rem;
+	bottom: 1.25rem;
+	z-index: 55;
+	padding: 8px 14px 8px 10px;
+	color: var(--text-main);
+	pointer-events: none;
+	animation: track-toast 6s ease forwards;
+}
+
+.track-list-backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: 70;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: rgba(3, 5, 10, 0.55);
+}
+
+.track-list {
+	max-height: calc(100dvh - 2rem);
+	overflow-y: auto;
+	padding: 16px;
+	color: var(--text-main);
+}
+
+.track-list-title {
+	margin-bottom: 10px;
+	font-family: var(--font-hud);
+	font-size: 15px;
+	text-transform: uppercase;
+	letter-spacing: 0.14em;
+	color: var(--accent-primary);
+}
+
+.track-list ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.track-list button {
+	padding: 6px 10px;
+	border: 1px solid transparent;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+
+.track-list button.cursor {
+	border-color: var(--border-subtle);
+	background: rgba(255, 255, 255, 0.08);
+}
+
+.track-list button.playing {
+	color: var(--accent-primary);
+}
+
+@keyframes track-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@keyframes track-scroll {
+	to {
+		transform: translateX(-50%);
+	}
+}
+
+@keyframes track-toast {
+	0% {
+		opacity: 0;
+		transform: translateX(-20px);
+	}
+	6%,
+	90% {
+		opacity: 1;
+		transform: none;
+	}
+	100% {
+		opacity: 0;
+		visibility: hidden;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.track-disc,
+	.track-ticker {
+		animation: none;
+	}
+}

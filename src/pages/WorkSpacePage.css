@@ -118,7 +118,8 @@
 	.hotbar,
 	.look-at-hud,
 	.interact-hud,
-	.center-hint
+	.center-hint,
+	.track-toast
 ) {
 	display: none;
 }

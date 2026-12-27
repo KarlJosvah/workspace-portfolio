@@ -14,7 +14,7 @@ const PERIOD = (COUNT - 1) * STAGGER + RISE_TIME + PAUSE;
 
 const snore = new Audio("/assets/audio/snorlax-sleeping.mp3");
 snore.preload = "auto";
-snore.volume = 0.5;
+snore.volume = 0.18;
 
 /** A pixel "Z" with a drop shadow, like the letters of the Snorlax dialog */
 function createZTexture(): THREE.CanvasTexture {

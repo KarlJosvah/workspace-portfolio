@@ -1,6 +1,12 @@
-import { useState, useCallback, useEffect, useRef } from "react";
+import {
+	lazy,
+	Suspense,
+	useState,
+	useCallback,
+	useEffect,
+	useRef,
+} from "react";
 import { useTranslation } from "react-i18next";
-import Scene from "@/three/Scene.tsx";
 import Header from "@/sections/Header.tsx";
 import Hotbar from "@/sections/Hotbar.tsx";
 import ControlsHint from "@/components/ui/ControlsHint.tsx";
@@ -15,6 +21,9 @@ import {
 	lockLandscape,
 	useMediaQuery,
 } from "@/utils/device.ts";
+import TrackList from "@/components/ui/TrackList.tsx";
+import TrackToast from "@/components/ui/TrackToast.tsx";
+import { bgm, bgmReady } from "@/utils/bgm.ts";
 import LoadingScreen from "@/components/ui/LoadingScreen.tsx";
 import SectionOverlay from "@/components/ui/overlay/SectionOverlay.tsx";
 import { MenuType } from "@/constants/menuConfig.ts";
@@ -26,6 +35,9 @@ import {
 	type InspectSource,
 } from "@/three/inspect/inspectSource.ts";
 import "@/pages/WorkSpacePage.css";
+
+// The room, and with it the model and its sounds, loads after the music
+const Scene = lazy(() => bgmReady.then(() => import("@/three/Scene.tsx")));
 
 interface InspectedItem {
 	source: InspectSource;
@@ -50,6 +62,44 @@ export function WorkSpacePage() {
 
 	/** Toggled with `B`, for a clear view of the room */
 	const [isHudHidden, setIsHudHidden] = useState(false);
+
+	const [isTrackListOpen, setIsTrackListOpen] = useState(false);
+	/** Element that held pointer lock when the track list opened, if any */
+	const lockBeforeListRef = useRef<Element | null>(null);
+
+	const closeTrackList = useCallback(() => {
+		setIsTrackListOpen(false);
+		// Browsers refuse this after Escape; a click or Enter allows it
+		const element = lockBeforeListRef.current;
+		if (element) {
+			Promise.resolve(element.requestPointerLock?.()).catch(() => {});
+		}
+		lockBeforeListRef.current = null;
+	}, []);
+
+	// `N` skips to a random track, `Shift+N` opens the list
+	useEffect(() => {
+		if (!hasStarted || inspectedItem !== null || isTrackListOpen) return;
+		const handleKeyDown = (e: KeyboardEvent) => {
+			if (e.code !== "KeyN" || e.repeat) return;
+			if (e.ctrlKey || e.metaKey || e.altKey) return;
+			const target = e.target as HTMLElement | null;
+			if (target?.closest?.("input, textarea, [contenteditable]")) return;
+			if (!e.shiftKey) {
+				bgm.playRandom();
+			} else if (dialog === null) {
+				lockBeforeListRef.current = document.pointerLockElement;
+				if (document.pointerLockElement) {
+					document.exitPointerLock?.();
+				}
+				setIsTrackListOpen(true);
+			}
+		};
+		window.addEventListener("keydown", handleKeyDown);
+		return () => {
+			window.removeEventListener("keydown", handleKeyDown);
+		};
+	}, [hasStarted, inspectedItem, dialog, isTrackListOpen]);
 
 	const isCompact = useMediaQuery(COMPACT_QUERY);
 	const isPortrait = useMediaQuery("(orientation: portrait)");
@@ -211,6 +261,7 @@ export function WorkSpacePage() {
 		hasStarted &&
 		inspectedItem === null &&
 		dialog === null &&
+		!isTrackListOpen &&
 		interaction &&
 		!(
 			interaction.action.type === "section" &&
@@ -229,20 +280,23 @@ export function WorkSpacePage() {
 		>
 			{/* Fullscreen 3D Room — preloads behind the loading screen */}
 			<div className="scene-container">
-				<Scene
-					activeSection={activeSection}
-					onExitSection={handleClose}
-					muted={inspectedItem !== null}
-					onReady={handleSceneReady}
-					controlsEnabled={
-						hasStarted &&
-						inspectedItem === null &&
-						dialog === null &&
-						!needsRotating
-					}
-					onLookAtChange={setLookAtTarget}
-					highlightTarget={prompt !== null && !isHudHidden}
-				/>
+				<Suspense fallback={null}>
+					<Scene
+						activeSection={activeSection}
+						onExitSection={handleClose}
+						muted={inspectedItem !== null}
+						onReady={handleSceneReady}
+						controlsEnabled={
+							hasStarted &&
+							inspectedItem === null &&
+							dialog === null &&
+							!isTrackListOpen &&
+							!needsRotating
+						}
+						onLookAtChange={setLookAtTarget}
+						highlightTarget={prompt !== null && !isHudHidden}
+					/>
+				</Suspense>
 			</div>
 
 			{/* Top bar */}
@@ -256,7 +310,10 @@ export function WorkSpacePage() {
 				activeSection={activeSection}
 				onSectionChange={handleSectionChange}
 				shortcutsEnabled={
-					hasStarted && inspectedItem === null && dialog === null
+					hasStarted &&
+					inspectedItem === null &&
+					dialog === null &&
+					!isTrackListOpen
 				}
 			/>
 
@@ -326,12 +383,18 @@ export function WorkSpacePage() {
 				hasStarted &&
 				!needsRotating &&
 				inspectedItem === null &&
-				dialog === null && (
+				dialog === null &&
+				!isTrackListOpen && (
 					<TouchControls
 						canInteract={prompt !== null}
 						isHudHidden={isHudHidden}
 					/>
 				)}
+
+			{/* Name of the track, as it starts */}
+			{hasStarted && inspectedItem === null && <TrackToast />}
+
+			{isTrackListOpen && <TrackList onClose={closeTrackList} />}
 
 			{needsRotating && <RotateScreen />}
 

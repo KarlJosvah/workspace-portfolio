@@ -7,9 +7,10 @@
 		"mg": "Malagasy"
 	},
 	"rotate": "Tournez votre appareil à l'horizontale",
+	"music": { "title": "Musique" },
 	"controls": {
 		"title": "Commandes",
-		"labels": {"crouch": "S'accroupir", "cinematic": "Cinématique", "zoom": "Zoom", "walk": "Marcher", "look": "Regarder", "capture": "Capturer la souris", "fps": "FPS", "hud": "Masquer l'interface"},
+		"labels": {"crouch": "S'accroupir", "cinematic": "Cinématique", "zoom": "Zoom", "walk": "Marcher", "look": "Regarder", "capture": "Capturer la souris", "fps": "FPS", "hud": "Masquer l'interface", "music": "Piste suivante", "tracks": "Liste des pistes"},
 		"walk": "pour marcher",
 		"walkWithHeight": "pour marcher (Hauteur : {{height}}m)",
 		"look": "Glisser pour regarder autour",

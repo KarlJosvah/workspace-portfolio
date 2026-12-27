@@ -7,9 +7,10 @@
 		"mg": "Malagasy"
 	},
 	"rotate": "端末を横向きにしてください",
+	"music": { "title": "ミュージック" },
 	"controls": {
 		"title": "操作方法",
-		"labels": {"crouch": "しゃがむ", "cinematic": "シネマティック", "zoom": "ズーム", "walk": "移動", "look": "視点", "capture": "マウス固定", "fps": "FPS", "hud": "UI非表示"},
+		"labels": {"crouch": "しゃがむ", "cinematic": "シネマティック", "zoom": "ズーム", "walk": "移動", "look": "視点", "capture": "マウス固定", "fps": "FPS", "hud": "UI非表示", "music": "次の曲", "tracks": "曲一覧"},
 		"walk": "移動",
 		"walkWithHeight": "移動（視点高: {{height}}m）",
 		"look": "ドラッグで視点移動",

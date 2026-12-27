@@ -13,6 +13,8 @@ const CONTROLS = [
 	{ id: "cinematic", keys: ["V"] },
 	{ id: "fps", keys: ["F"] },
 	{ id: "hud", keys: ["B"] },
+	{ id: "music", keys: ["N"] },
+	{ id: "tracks", keys: ["Shift", "N"] },
 ];
 
 interface ControlsHintProps {

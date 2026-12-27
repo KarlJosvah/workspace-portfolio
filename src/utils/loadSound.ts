@@ -1,3 +1,5 @@
+import { bgmReady } from "@/utils/bgm.ts";
+
 /** Quieter than this counts as the silence before a sound */
 const SILENCE_LEVEL = 0.02;
 
@@ -33,7 +35,8 @@ export function loadSound(url: string): () => void {
 	let buffer: AudioBuffer | null = null;
 	let start = 0;
 
-	fetch(encodeURI(url))
+	bgmReady
+		.then(() => fetch(encodeURI(url)))
 		.then((response) => response.arrayBuffer())
 		.then((data) => audio.decodeAudioData(data))
 		.then((decoded) => {
