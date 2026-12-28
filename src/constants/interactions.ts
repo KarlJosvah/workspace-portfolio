@@ -1,5 +1,6 @@
 import { PropertyBinding } from "three";
 import { MenuType } from "@/constants/menuConfig.ts";
+import { playPowerButton, playSwordSlide } from "@/three/room/propSounds.ts";
 import { shurikenSpin } from "@/three/room/shurikenSpin.ts";
 
 export type InteractionAction =
@@ -293,6 +294,22 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 			action: { type: "custom", onInteract: shurikenSpin.start },
 		},
 	},
+	{
+		match: "PowerButton",
+		config: {
+			promptKey: "interactions.prompts.powerButton",
+			action: { type: "custom", onInteract: playPowerButton },
+		},
+	},
+	{
+		// The group, so that its support counts too
+		match: "SwordProps",
+		config: {
+			promptKey: "interactions.prompts.swordProps",
+			action: { type: "custom", onInteract: playSwordSlide },
+		},
+	},
+	{
 	{
 		match: "AnbuMask",
 		config: {
