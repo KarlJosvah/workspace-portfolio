@@ -2,35 +2,24 @@
  * Background music. Imported before anything else in main.tsx, so that the
  * first track is asked for ahead of the model and the sounds.
  */
-export const TRACKS = [
-	[
-		"andriih-magic-fantasy-fairy-tale-music-601667",
-		"Magic Fantasy Fairy Tale Music",
-		"Andriih",
-	],
-	["atlasaudio-focus-583151", "Focus", "AtlasAudio"],
-	[
-		"deuslower-fantasy-medieval-mystery-ambient-292418",
-		"Fantasy Medieval Mystery Ambient",
-		"Deuslower",
-	],
-	["kulakovka-focus-620557", "Focus", "Kulakovka"],
-	[
-		"rubyzephyr-fantasy-rpg-exploration-v2-461303",
-		"Fantasy RPG Exploration",
-		"RubyZephyr",
-	],
-	[
-		"theojt-peaceful-fantasy-music-160729",
-		"Peaceful Fantasy Music",
-		"TheoJT",
-	],
-	["the_mountain-deep-focus-586409", "Deep Focus", "The Mountain"],
-	["the_mountain-fantasy-ambient-138192", "Fantasy Ambient", "The Mountain"],
-].map(([file, title, artist]) => ({
-	url: `/assets/audio/bgm/${file}.mp3`,
-	name: `${title} — ${artist}`,
-}));
+import files from "virtual:bgm-files";
+
+/** "the mountain" to "The Mountain" */
+const capitalise = (text: string) =>
+	text.replace(/(^|\s)\p{Ll}/gu, (start) => start.toUpperCase());
+
+/** Every file in the music folder, each named "author - title" */
+export const TRACKS = files.map((file) => {
+	const [author, ...title] = file.replace(/\.[^.]+$/, "").split(" - ");
+	return {
+		url: `/assets/audio/bgm/${encodeURIComponent(file)}`,
+		// A name with no " - " is shown as it is
+		name: [title.join(" - "), author]
+			.filter(Boolean)
+			.map(capitalise)
+			.join(" — "),
+	};
+});
 
 const VOLUME = 0.35;
 /** The longest the room waits for the music before loading anyway */
@@ -45,6 +34,7 @@ export interface BgmState {
 
 /** Any track but the one given */
 function randomIndex(except = -1): number {
+	if (TRACKS.length < 2) return 0;
 	let index;
 	do {
 		index = Math.floor(Math.random() * TRACKS.length);
@@ -79,6 +69,8 @@ function resume() {
 }
 
 function play(index: number) {
+	// An empty folder leaves the room silent
+	if (!TRACKS[index]) return;
 	isStarting = true;
 	audio.src = TRACKS[index].url;
 	update({ index });
