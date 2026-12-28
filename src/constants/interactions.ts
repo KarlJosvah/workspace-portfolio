@@ -1,5 +1,6 @@
 import { PropertyBinding } from "three";
 import { MenuType } from "@/constants/menuConfig.ts";
+import { fanSwitch } from "@/three/room/fanSwitch.ts";
 import { playPowerButton, playSwordSlide } from "@/three/room/propSounds.ts";
 import { shurikenSpin } from "@/three/room/shurikenSpin.ts";
 
@@ -310,6 +311,13 @@ const INTERACTION_REGISTRY: RegistryEntry[] = [
 		},
 	},
 	{
+		// The support, which parents the fan and its propellers
+		match: "DeskFanSupport",
+		config: {
+			promptKey: "interactions.prompts.deskFan",
+			action: { type: "custom", onInteract: fanSwitch.toggle },
+		},
+	},
 	{
 		match: "AnbuMask",
 		config: {

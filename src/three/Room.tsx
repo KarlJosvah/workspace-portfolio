@@ -6,6 +6,7 @@ import type { MenuType } from "@/constants/menuConfig.ts";
 import { RoboCanonArms } from "@/three/room/RoboCanonArms.tsx";
 import { RoomNode } from "@/three/room/RoomNode.tsx";
 import { TumblingCubes } from "@/three/room/TumblingCubes.tsx";
+import { DeskFan } from "@/three/room/DeskFan.tsx";
 import { SpinningShuriken } from "@/three/room/SpinningShuriken.tsx";
 import { SleepingZs } from "@/three/room/SleepingZs.tsx";
 import { useOpenScreens } from "@/three/room/useOpenScreens.ts";
@@ -52,6 +53,7 @@ export function Room({
 			<RoboCanonArms />
 			<TumblingCubes />
 			<SpinningShuriken />
+			<DeskFan muted={muted} />
 			{snorlax && <SleepingZs sleeper={snorlax} muted={muted} />}
 		</group>
 	);
