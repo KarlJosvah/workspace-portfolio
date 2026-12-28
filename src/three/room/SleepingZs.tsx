@@ -12,7 +12,7 @@ const RISE_TIME = 2;
 const PAUSE = 3;
 const PERIOD = (COUNT - 1) * STAGGER + RISE_TIME + PAUSE;
 
-const snore = new Audio("/assets/audio/snorlax-sleeping.mp3");
+const snore = new Audio("/assets/audio/sfx/pokémon/snorlax-sleeping.mp3");
 snore.preload = "auto";
 snore.volume = 0.18;
 

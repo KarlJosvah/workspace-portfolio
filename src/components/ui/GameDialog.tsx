@@ -16,7 +16,7 @@ const SPACE_WIDTH = 4;
 const TYPE_DELAY_MS = 35;
 
 /** Played when the finished message is dismissed. Loaded with the page */
-const playPlink = loadSound("/assets/audio/pokémon-plink.mp3");
+const playPlink = loadSound("/assets/audio/sfx/pokémon/pokémon-plink.mp3");
 
 /** The SVG path of every letter, placed as it sits on its line */
 function layOut(lines: string[]) {
