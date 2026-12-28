@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { GLYPHS } from "@/components/ui/pixelFont.ts";
-import { loadSound } from "@/utils/loadSound.ts";
+import { playPlink } from "@/three/room/sounds.ts";
 import "@/components/ui/GameDialog.css";
 
 interface GameDialogProps {
@@ -14,9 +14,6 @@ const LETTER_GAP = 1;
 const SPACE_WIDTH = 4;
 /** Time between two letters appearing */
 const TYPE_DELAY_MS = 35;
-
-/** Played when the finished message is dismissed. Loaded with the page */
-const playPlink = loadSound("/assets/audio/sfx/pokémon/pokémon-plink.mp3");
 
 /** The SVG path of every letter, placed as it sits on its line */
 function layOut(lines: string[]) {

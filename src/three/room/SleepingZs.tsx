@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { INTERACT_RANGE } from "@/constants/global.ts";
+import { playSnore } from "@/three/room/sounds.ts";
 
 const COUNT = 4;
 /** Seconds between one Z setting off and the next */
@@ -11,10 +12,6 @@ const RISE_TIME = 2;
 /** Quiet seconds between waves */
 const PAUSE = 3;
 const PERIOD = (COUNT - 1) * STAGGER + RISE_TIME + PAUSE;
-
-const snore = new Audio("/assets/audio/sfx/pokémon/snorlax-sleeping.mp3");
-snore.preload = "auto";
-snore.volume = 0.18;
 
 /** A pixel "Z" with a drop shadow, like the letters of the Snorlax dialog */
 function createZTexture(): THREE.CanvasTexture {
@@ -70,10 +67,12 @@ export function SleepingZs({
 
 	const lastWave = useRef(-1);
 
-	// Cuts off a snore already under way
+	/** Cuts off the latest snore */
+	const stopSnore = useRef<(() => void) | null>(null);
 	useEffect(() => {
-		if (muted) snore.pause();
+		if (muted) stopSnore.current?.();
 	}, [muted]);
+	useEffect(() => () => stopSnore.current?.(), []);
 
 	useFrame(({ clock, camera }) => {
 		// A snore as each wave sets off, if the player is near enough to hear
@@ -84,9 +83,8 @@ export function SleepingZs({
 				!muted &&
 				camera.position.distanceTo(origin) <= INTERACT_RANGE
 			) {
-				snore.currentTime = 0;
-				// Browsers block sound until the page has been clicked
-				snore.play().catch(() => {});
+				stopSnore.current?.();
+				stopSnore.current = playSnore();
 			}
 		}
 

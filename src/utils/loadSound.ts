@@ -45,21 +45,25 @@ function load(url: string, onLoad: (loaded: Loaded) => void) {
 /**
  * Downloads and decodes a short sound straight away, and returns a function
  * that plays it with no delay, skipping any silence at the start of the file.
+ * Playing it returns a function that cuts it off.
  */
-export function loadSound(url: string): () => void {
+export function loadSound(url: string, volume = 1): () => () => void {
 	let sound: Loaded | null = null;
 	load(url, (loaded) => {
 		sound = loaded;
 	});
 
 	return () => {
-		if (!sound) return;
+		if (!sound) return () => {};
 		const audio = getContext();
 		audio.resume().catch(() => {});
 		const source = audio.createBufferSource();
+		const gain = audio.createGain();
 		source.buffer = sound.buffer;
-		source.connect(audio.destination);
+		gain.gain.value = volume;
+		source.connect(gain).connect(audio.destination);
 		source.start(0, sound.start);
+		return () => source.stop();
 	};
 }
 

@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { fanSwitch } from "@/three/room/fanSwitch.ts";
-import { loadLoop } from "@/utils/loadSound.ts";
+import { fanHum } from "@/three/room/sounds.ts";
 
 /** As three.js loads "Desk.Fan.Propellers" */
 const PROPELLERS = "DeskFanPropellers";
@@ -15,7 +15,6 @@ const VOLUME = 0.5;
 const NEAR = 1;
 const FAR = 5;
 
-const hum = loadLoop("/assets/audio/sfx/zenosounds-ceiling-fan-hum-625134.mp3");
 const _position = new THREE.Vector3();
 
 /**
@@ -25,7 +24,7 @@ const _position = new THREE.Vector3();
 export function DeskFan({ muted }: { muted: boolean }) {
 	const speed = useRef(0);
 
-	useEffect(() => () => hum(0), []);
+	useEffect(() => () => fanHum(0), []);
 
 	useFrame(({ scene, camera }, delta) => {
 		const propellers = scene.getObjectByName(PROPELLERS);
@@ -48,7 +47,7 @@ export function DeskFan({ muted }: { muted: boolean }) {
 		const nearness =
 			1 - THREE.MathUtils.clamp((distance - NEAR) / (FAR - NEAR), 0, 1);
 		// The hum rises and dies away with the spin
-		hum(muted ? 0 : VOLUME * nearness * (speed.current / TOP_SPEED));
+		fanHum(muted ? 0 : VOLUME * nearness * (speed.current / TOP_SPEED));
 	});
 
 	return null;
